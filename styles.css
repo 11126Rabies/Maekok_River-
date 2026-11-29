@@ -1535,7 +1535,8 @@ h1, h2, h3, h4, .nav-tab, .btn {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.form-risk-count:hover, .form-risk-count:focus-visible { border-color: #b91c1c; }
+.form-risk-count.form-screening-count { color: inherit; padding-inline: 4px; min-width: 24px; }
+.form-risk-count:hover, .form-risk-count:focus-visible { border-color: currentColor; }
 .form-summary-risk-row th { padding-inline-start: 22px; }
 .form-risk-dialog {
   background: #fff;
@@ -1593,8 +1594,90 @@ h1, h2, h3, h4, .nav-tab, .btn {
 .dashboard-followup .dashboard-risk-high, .dashboard-followup-dialog .dashboard-risk-high { color: #b91c1c; font-weight: 800; }
 .dashboard-followup-dialog { max-width: min(1000px, 94vw); }
 .dashboard-followup-dialog .data-table td { white-space: normal; }
-.dashboard-followup .dash-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-followup .dash-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 740px), 1fr)); }
 .dashboard-followup .pivot-table { max-width: none; }
-@media (max-width: 840px) {
-  .dashboard-followup .dash-grid-2 { grid-template-columns: minmax(0, 1fr); }
+.followup-facility-table { min-width: 720px; }
+.followup-facility-table th, .followup-facility-table td { padding-inline: 8px; }
+.registry-facility-table { min-width: 1170px; max-width: none; }
+.registry-facility-table th, .registry-facility-table td { padding-inline: 8px; }
+.registry-facility-table thead > tr:first-child > th:first-child,
+.registry-facility-table tbody > tr > th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-width: 168px;
+  background: #fff;
+  box-shadow: 1px 0 #cbd5e1;
+}
+.registry-facility-table thead > tr:first-child > th[colspan],
+.registry-facility-table thead > tr:nth-child(2) > th {
+  text-align: center;
+}
+.registry-facility-table thead > tr:nth-child(2) > th:nth-child(4n+1),
+.registry-facility-table tbody > tr > td:nth-child(4n+2) {
+  border-inline-start: 2px solid #cbd5e1;
+}
+
+/* Use the same area colors across the registry, 8Q, and 9Q tables. */
+.summary-area-table [data-summary-area="hc-tha-ton"] {
+  --summary-area-bg: #e7f1ff;
+  --summary-area-heading: #cfe3fc;
+}
+.summary-area-table [data-summary-area="hc-tha-ma-kaeng"] {
+  --summary-area-bg: #e5f5ec;
+  --summary-area-heading: #c8ead9;
+}
+.summary-area-table [data-summary-area="hc-ban-mueang-ngam"] {
+  --summary-area-bg: #fff1d4;
+  --summary-area-heading: #fce1aa;
+}
+.summary-area-table [data-summary-area="hc-mae-mueang-noi"] {
+  --summary-area-bg: #f1e9fc;
+  --summary-area-heading: #e3d5f7;
+}
+.summary-area-table [data-summary-area="tambon-tha-ton"] {
+  --summary-area-bg: #def5f7;
+  --summary-area-heading: #c4e9ee;
+}
+.summary-area-table [data-summary-area="tambon-mae-na-wang"] {
+  --summary-area-bg: #fce9f2;
+  --summary-area-heading: #f3d1e3;
+}
+.summary-area-table [data-summary-area="all-areas"] {
+  --summary-area-bg: #e2e8f0;
+  --summary-area-heading: #cbd6e5;
+  font-weight: 700;
+  border-inline-start: 2px solid #94a3b8;
+}
+.summary-area-table [data-summary-area] {
+  background-color: var(--summary-area-bg);
+}
+.summary-area-table :is(thead, tfoot) [data-summary-area] {
+  background-color: var(--summary-area-heading);
+}
+.summary-area-table .form-risk-count:not(.form-screening-count),
+.summary-area-table .dashboard-followup-count.dashboard-risk-high {
+  color: #991b1b;
+}
+.registry-facility-table [data-summary-level="low"] {
+  --summary-level-bg: #d8eedf;
+  --summary-level-text: #166534;
+}
+.registry-facility-table [data-summary-level="medium"] {
+  --summary-level-bg: #fce0b5;
+  --summary-level-text: #92400e;
+}
+.registry-facility-table [data-summary-level="high"] {
+  --summary-level-bg: #f8cfd5;
+  --summary-level-text: #991b1b;
+}
+.registry-facility-table :is(th, td)[data-summary-level] {
+  background-color: var(--summary-level-bg);
+}
+.registry-facility-table td[data-summary-level] {
+  background-color: color-mix(in srgb, var(--summary-level-bg) 70%, var(--summary-area-bg));
+}
+.registry-facility-table th[data-summary-level],
+.registry-facility-table td[data-summary-level] .form-screening-count {
+  color: var(--summary-level-text);
 }

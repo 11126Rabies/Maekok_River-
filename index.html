@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css?v=maeai-dashboard-03-followup-1" />
+  <link rel="stylesheet" href="styles.css?v=maeai-rps-20261129-r2" />
   <link rel="stylesheet" href="record-print.css?v=1" />
   <link rel="stylesheet" href="2q-followup.css?v=1" />
 <style>
@@ -384,9 +384,18 @@
           <div class="dash-grid-2">
             <div>
               <h4 id="dashboard-8q-title">8Q · ประเมินแนวโน้มการฆ่าตัวตาย</h4>
-              <div class="table-responsive">
-                <table class="pivot-table" aria-labelledby="dashboard-8q-title">
-                  <thead><tr><th scope="col">ช่วงคะแนน</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+              <div class="table-responsive" tabindex="0" role="region" aria-labelledby="dashboard-8q-title">
+                <table class="pivot-table followup-facility-table summary-area-table" aria-labelledby="dashboard-8q-title">
+                  <thead><tr>
+                    <th scope="col">ช่วงคะแนน</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-tha-ton">รพ.สต.ท่าตอน</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-tha-ma-kaeng">รพ.สต.ท่ามะแกง</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-ban-mueang-ngam">รพ.สต.บ้านเมืองงาม</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-mae-mueang-noi">รพ.สต.แม่เมืองน้อย</th>
+                    <th scope="col" class="text-center" data-summary-area="tambon-tha-ton">ต.ท่าตอน</th>
+                    <th scope="col" class="text-center" data-summary-area="tambon-mae-na-wang">ต.แม่นาวาง</th>
+                    <th scope="col" class="text-center" data-summary-area="all-areas">รวมทุกพื้นที่</th>
+                  </tr></thead>
                   <tbody id="dashboard-8q-body"></tbody>
                   <tfoot id="dashboard-8q-foot"></tfoot>
                 </table>
@@ -394,16 +403,25 @@
             </div>
             <div>
               <h4 id="dashboard-9q-title">9Q · ประเมินอาการซึมเศร้า</h4>
-              <div class="table-responsive">
-                <table class="pivot-table" aria-labelledby="dashboard-9q-title">
-                  <thead><tr><th scope="col">ช่วงคะแนน</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+              <div class="table-responsive" tabindex="0" role="region" aria-labelledby="dashboard-9q-title">
+                <table class="pivot-table followup-facility-table summary-area-table" aria-labelledby="dashboard-9q-title">
+                  <thead><tr>
+                    <th scope="col">ช่วงคะแนน</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-tha-ton">รพ.สต.ท่าตอน</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-tha-ma-kaeng">รพ.สต.ท่ามะแกง</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-ban-mueang-ngam">รพ.สต.บ้านเมืองงาม</th>
+                    <th scope="col" class="text-center" data-summary-area="hc-mae-mueang-noi">รพ.สต.แม่เมืองน้อย</th>
+                    <th scope="col" class="text-center" data-summary-area="tambon-tha-ton">ต.ท่าตอน</th>
+                    <th scope="col" class="text-center" data-summary-area="tambon-mae-na-wang">ต.แม่นาวาง</th>
+                    <th scope="col" class="text-center" data-summary-area="all-areas">รวมทุกพื้นที่</th>
+                  </tr></thead>
                   <tbody id="dashboard-9q-body"></tbody>
                   <tfoot id="dashboard-9q-foot"></tfoot>
                 </table>
               </div>
             </div>
           </div>
-          <p class="data-note">กดจำนวนเพื่อดูรายชื่อและคะแนนรายบุคคล ระบบนับผลล่าสุดของแต่ละแบบในแต่ละทะเบียนตามวันที่ประเมิน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02</p>
+          <p class="data-note">กดจำนวนเพื่อดูรายชื่อและคะแนนรายบุคคล ระบบนับผลล่าสุดของแต่ละแบบในแต่ละทะเบียนตามวันที่ประเมิน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02 ยอดรวมทุกพื้นที่รวมรายการที่ยังไม่ระบุ รพ.สต.</p>
         </section>
 
         <!-- Water source charts -->
@@ -870,20 +888,34 @@
         </div>
 
         <div class="registry-summary-grid"><div class="pivot-summary-box">
-          <h4>สรุปจำนวนตามแบบบันทึก ปีงบประมาณ <span data-fiscal-year>2569</span></h4>
-          <table class="pivot-table" style="max-width:850px;">
-            <thead>
-              <tr>
-                <th>กลุ่มเป้าหมาย / แท็บที่มา (Row Labels)</th>
-                <th class="text-center">ต.ท่าตอน</th>
-                <th class="text-center">ต.แม่นาวาง</th>
-                <th class="text-center">รวมทั้งหมด (Grand Total)</th>
-              </tr>
-            </thead>
-            <tbody id="pivot-summary-body"></tbody>
-          </table>
+          <h4 id="registry-form-summary-heading">สรุปจำนวนตามแบบบันทึก ปีงบประมาณ <span data-fiscal-year>2569</span></h4>
+          <div class="table-responsive" tabindex="0" role="region" aria-labelledby="registry-form-summary-heading">
+            <table class="pivot-table registry-facility-table summary-area-table" aria-labelledby="registry-form-summary-heading">
+              <colgroup span="1"></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+              <colgroup span="4"></colgroup><colgroup span="4"></colgroup><colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">กลุ่มเป้าหมาย / แท็บที่มา (Row Labels)</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-tha-ton">รพ.สต.ท่าตอน</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-tha-ma-kaeng">รพ.สต.ท่ามะแกง</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-ban-mueang-ngam">รพ.สต.บ้านเมืองงาม</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-mae-mueang-noi">รพ.สต.แม่เมืองน้อย</th>
+                  <th scope="col" rowspan="2" data-summary-area="tambon-tha-ton">ต.ท่าตอน</th>
+                  <th scope="col" rowspan="2" data-summary-area="tambon-mae-na-wang">ต.แม่นาวาง</th>
+                  <th scope="col" rowspan="2" data-summary-area="all-areas">รวมทั้งหมด (Grand Total)</th>
+                </tr>
+                <tr>
+                  <th scope="col" data-summary-area="hc-tha-ton">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-tha-ma-kaeng">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-ban-mueang-ngam">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-mae-mueang-noi">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                </tr>
+              </thead>
+              <tbody id="pivot-summary-body"></tbody>
+            </table>
+          </div>
           <p class="data-note" id="pivot-as03-summary-status" role="status" hidden></p>
-          <p class="data-note">ยอดรวมมีทุกพื้นที่ กดตัวเลขสีแดงในส่วน 2Q+ เพื่อดูรายชื่อ</p>
+          <p class="data-note">กดตัวเลขที่ขีดเส้นใต้ในแถว Env-As-01 ถึง Env-As-03 และ 2Q+ เพื่อดูรายชื่อ ระดับความเสี่ยงต่ำ / ปานกลาง / มาก นับตามระดับที่บันทึกไว้ใน AS-01 และ AS-02 ยอดรวมทุกพื้นที่รวมรายการที่ยังไม่ระบุ รพ.สต. หรือระดับความเสี่ยง</p>
         </div><div class="pivot-summary-box"><h4>ผู้รับการคัดกรอง AS-01 แยกรายหมู่บ้าน</h4><div class="table-responsive"><table class="pivot-table"><thead><tr><th>ตำบล</th><th>หมู่ที่</th><th>จำนวน (ราย)</th></tr></thead><tbody id="village-screening-summary-body"></tbody></table></div><p class="data-note">นับตามทะเบียน AS-01 ของปีงบประมาณที่เลือก</p></div></div>
 
         <div class="filter-toolbar">
@@ -2820,7 +2852,7 @@
     </div>
     <div class="table-responsive">
       <table class="data-table">
-        <thead><tr><th scope="col">ชื่อ–สกุล</th><th scope="col">รหัสแบบ</th><th scope="col">ทะเบียน</th><th scope="col">พื้นที่</th><th scope="col">วันที่คัดกรอง</th></tr></thead>
+        <thead><tr><th scope="col">ชื่อ–สกุล</th><th scope="col">รหัสแบบ</th><th scope="col">ทะเบียน</th><th scope="col">พื้นที่</th><th scope="col" id="form-risk-date-label">วันที่คัดกรอง</th></tr></thead>
         <tbody id="form-risk-body"></tbody>
       </table>
     </div>
@@ -2892,7 +2924,7 @@
   <script src="import-templates.js?v=as01-release-20261111"></script>
   <script src="app.js?v=maeai-20261129-r1"></script>
   <script src="as03-form.js?v=maeai-filled-forms-1"></script>
-  <script src="dashboard-forms.js?v=2"></script>
+  <script src="dashboard-forms.js?v=maeai-rps-20261129-r2"></script>
   <script src="extensions.js?v=maeai-dashboard-03-followup-1"></script>
   <script src="record-print-layouts.js?v=1"></script>
   <script src="record-print.js?v=1"></script>

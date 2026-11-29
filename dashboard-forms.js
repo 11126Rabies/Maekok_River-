@@ -1,9 +1,26 @@
-/* Fiscal-year counts and the corresponding 2Q+ risk lists. */
+/* Fiscal-year counts and the corresponding screening lists. */
 const formSummaryAreas = [
-  ['ท่าตอน', 'ต.ท่าตอน'],
-  ['แม่นาวาง', 'ต.แม่นาวาง'],
-  ['', 'ทุกพื้นที่'],
+  ['ท่าตอน', 'ต.ท่าตอน', 'tambon', 'tambon-tha-ton'],
+  ['แม่นาวาง', 'ต.แม่นาวาง', 'tambon', 'tambon-mae-na-wang'],
+  ['', 'ทุกพื้นที่', '', 'all-areas'],
 ];
+const formSummaryDetailedAreas = [
+  ['รพ.สต.บ้านท่าตอน', 'รพ.สต.ท่าตอน', 'health_center', 'hc-tha-ton'],
+  ['รพ.สต.บ้านท่ามะแกง', 'รพ.สต.ท่ามะแกง', 'health_center', 'hc-tha-ma-kaeng'],
+  ['รพ.สต.บ้านเมืองงาม', 'รพ.สต.บ้านเมืองงาม', 'health_center', 'hc-ban-mueang-ngam'],
+  ['รพ.สต.บ้านแม่เมืองน้อย', 'รพ.สต.แม่เมืองน้อย', 'health_center', 'hc-mae-mueang-noi'],
+  ...formSummaryAreas,
+];
+
+function rowsInFormSummaryArea(rows, [value, , field]) {
+  if (!field) return rows;
+  return rows.filter(row => {
+    const record = row.record ?? row;
+    const area = field === 'health_center' ? canonicalHealthCenter(record.health_center) :
+      canonicalTambon(record.tambon, record.moo);
+    return area === value;
+  });
+}
 
 function as03FiscalYear(record) {
   const explicit = Number(record.fiscal_year);
@@ -103,38 +120,73 @@ const formSummaryRiskLabels = {
   depression: '2Q เป็นบวก',
   life: 'ตอบใช่ในข้อไม่อยากมีชีวิตอยู่',
 };
+const formSummaryScreeningForms = {
+  1: { label: 'Env-As-01 · คัดกรองความเสี่ยง', dateField: 'survey_date', dateLabel: 'วันที่คัดกรอง' },
+  2: { label: 'Env-As-02 · ซักประวัติและเก็บตัวอย่าง', dateField: 'interview_date', dateLabel: 'วันที่ซักประวัติ' },
+  3: { label: 'Env-As-03 · สอบสวนโรค', dateField: 'date', dateLabel: 'วันที่บันทึก' },
+};
+const formSummaryRiskLevels = [['ต่ำ', 'low'], ['ปานกลาง', 'medium'], ['มาก', 'high']];
+
+function formSummaryScreeningRows(stage, investigations) {
+  if (stage === 3) return (investigations ?? investigationDashboardSnapshot()).rows;
+  return yearRows(stage === 2 ? state.envAs02 : state.respondents, stage);
+}
+
+function formSummaryScreeningCount(count, stage, areaIndex, areaLabel, level = '') {
+  if (count <= 0 || typeof count !== 'number') return count;
+  const label = `ดูรายชื่อ Env-As-0${stage} ${areaLabel} ${level ? 'ความเสี่ยง' + level : 'รวม'} ${count} รายการ`;
+  return `<button type="button" class="form-risk-count form-screening-count" data-form-stage="${stage}"
+    data-form-area="${areaIndex}" data-form-level="${esc(level)}" aria-label="${esc(label)}">${count}</button>`;
+}
 
 function renderScreeningFormSummary(investigations = investigationDashboardSnapshot()) {
   const loaded = state.dataLoaded;
-  const a = yearRows(state.respondents);
-  const b = yearRows(state.envAs02, 2);
+  const a = formSummaryScreeningRows(1);
+  const b = formSummaryScreeningRows(2);
   const screenings = screening2QSummaryEntries();
-  const countInArea = (items, area, getTambon) => area ? items.filter(item => getTambon(item) === area).length : items.length;
-  const tambon = record => canonicalTambon(record.tambon, record.moo);
-  const row = (label, count, risk) => `<tr${risk ? ' class="form-summary-risk-row"' : ''}>
-    <th scope="row">${esc(label)}</th>${formSummaryAreas.map(([area, areaLabel], index) => {
-      const value = loaded ? count(area) : '—';
-      const content = risk && value > 0 ? `<button type="button" class="form-risk-count"
-        data-risk-kind="${risk}" data-risk-area="${index}"
-        aria-label="ดูรายชื่อ ${esc(label)} ${areaLabel} ${value} รายการ">${value}</button>` : value;
-      return `<td class="text-center">${content}</td>`;
-    }).join('')}</tr>`;
-  const summary = [
-    row('Env-As-03 · สอบสวนโรค', area => investigationCount(investigations,
-      area ? investigations.rows.filter(record => record.tambon === area) : investigations.rows)),
-    row('2Q+ · มีคำตอบหรือผลคัดกรอง', area => countInArea(screenings, area, entry => entry.tambon)),
-    ...Object.entries(formSummaryRiskLabels).map(([kind, label]) =>
-      row(label, area => countInArea(screenings.filter(entry => entry[kind]), area, entry => entry.tambon), kind)),
-  ].join('');
-  const registryCounts = (as01Label, as02Label) =>
-    row(as01Label, area => countInArea(a, area, tambon)) +
-    row(as02Label, area => countInArea(b, area, tambon));
-  setHtml('dashboard-form-summary-body', registryCounts(
-    'Env-As-01 · คัดกรองความเสี่ยง', 'Env-As-02 · ซักประวัติและเก็บตัวอย่าง'
-  ) + summary);
-  setHtml('pivot-summary-body', registryCounts(
-    `ประเมินแม่อาย ${state.fiscalYear} (AS-01)`, `เก็บแม่อาย ${state.fiscalYear} (AS-02)`
-  ) + summary);
+  const renderTable = (areas, as01Label, as02Label, showScreeningLists = false) => {
+    const row = (label, rows, { risk, stage } = {}) => {
+      const cells = areas.map(area => {
+        const [, areaLabel, field, areaKey] = area;
+        const areaIndex = formSummaryDetailedAreas.indexOf(area);
+        const areaAttribute = showScreeningLists ? ` data-summary-area="${areaKey}"` : '';
+        const matches = rowsInFormSummaryArea(rows, area);
+        const total = stage === 3 ? investigationCount(investigations, matches) : matches.length;
+        const value = loaded ? total : '—';
+        let content = value;
+        if (risk && value > 0) {
+          content = `<button type="button" class="form-risk-count" data-risk-kind="${risk}" data-risk-area="${areaIndex}"
+            aria-label="ดูรายชื่อ ${esc(label)} ${esc(areaLabel)} ${value} รายการ">${value}</button>`;
+        } else if (stage && showScreeningLists) {
+          content = formSummaryScreeningCount(value, stage, areaIndex, areaLabel);
+        }
+        const totalCell = `<td class="text-center"${areaAttribute}>${content}</td>`;
+        if (field !== 'health_center') return totalCell;
+        const levels = loaded && (stage === 1 || stage === 2) ? dashboardRiskCounts(matches) : ['—', '—', '—'];
+        return totalCell + levels.map((count, index) => {
+          const [level, key] = formSummaryRiskLevels[index];
+          const levelCount = showScreeningLists && stage ?
+            formSummaryScreeningCount(count, stage, areaIndex, areaLabel, level) : count;
+          return `<td class="text-center"${areaAttribute} data-summary-level="${key}">${levelCount}</td>`;
+        }).join('');
+      }).join('');
+      return `<tr${risk ? ' class="form-summary-risk-row"' : ''}><th scope="row">${esc(label)}</th>${cells}</tr>`;
+    };
+    return [
+      row(as01Label, a, { stage: 1 }),
+      row(as02Label, b, { stage: 2 }),
+      row(formSummaryScreeningForms[3].label, formSummaryScreeningRows(3, investigations), { stage: 3 }),
+      row('2Q+ · มีคำตอบหรือผลคัดกรอง', screenings),
+      ...Object.entries(formSummaryRiskLabels).map(([risk, label]) =>
+        row(label, screenings.filter(entry => entry[risk]), { risk })),
+    ].join('');
+  };
+  setHtml('dashboard-form-summary-body', renderTable(formSummaryAreas,
+    formSummaryScreeningForms[1].label, formSummaryScreeningForms[2].label
+  ));
+  setHtml('pivot-summary-body', renderTable(formSummaryDetailedAreas,
+    `ประเมินแม่อาย ${state.fiscalYear} (AS-01)`, `เก็บแม่อาย ${state.fiscalYear} (AS-02)`, true
+  ));
   for (const id of ['dashboard-as03-summary-status', 'pivot-as03-summary-status', 'dashboard-as03-area-status']) {
     const status = document.getElementById(id);
     if (!status) continue;
@@ -154,22 +206,46 @@ function renderScreeningFormSummary(investigations = investigationDashboardSnaps
 function showFormSummaryRisk(trigger) {
   if (!state.dataLoaded || !state.currentUser || !state.cloudToken) return;
   const kind = trigger.dataset.riskKind;
-  const area = formSummaryAreas[Number(trigger.dataset.riskArea)];
+  const area = formSummaryDetailedAreas[Number(trigger.dataset.riskArea)];
   if (!Object.hasOwn(formSummaryRiskLabels, kind) || !area) return;
-  const rows = screening2QSummaryEntries().filter(entry => entry[kind] && (!area[0] || entry.tambon === area[0]));
+  const rows = rowsInFormSummaryArea(screening2QSummaryEntries().filter(entry => entry[kind]), area);
   show2QRiskList(rows, kind, area[1]);
 }
 
 function show2QRiskList(rows, kind, areaLabel) {
+  showFormSummaryList(rows, { title: formSummaryRiskLabels[kind], areaLabel,
+    dateLabel: 'วันที่คัดกรอง', dateField: 'date_2q' });
+}
+
+function showFormSummaryScreeningList(trigger) {
+  if (!state.dataLoaded || !state.currentUser || !state.cloudToken) return;
+  const stage = Number(trigger.dataset.formStage);
+  const area = formSummaryDetailedAreas[Number(trigger.dataset.formArea)];
+  const level = trigger.dataset.formLevel;
+  const form = formSummaryScreeningForms[stage];
+  if (!form || !area) return;
+  if (level !== '' && (stage === 3 || area[2] !== 'health_center' || !formSummaryRiskLevels.some(([label]) => label === level))) return;
+  const matches = rowsInFormSummaryArea(formSummaryScreeningRows(stage), area);
+  const rows = (level ? matches.filter(row => row.risk_level === level) : matches)
+    .map(record => ({ record, stage, tambon: canonicalTambon(record.tambon, record.moo) }));
+  const grouping = level ? ` · ความเสี่ยง${level}` : '';
+  showFormSummaryList(rows, { title: form.label, areaLabel: area[1] + grouping,
+    dateLabel: form.dateLabel, dateField: form.dateField, showScreeningDetails: true });
+}
+
+function showFormSummaryList(rows, { title, areaLabel, dateLabel, dateField, showScreeningDetails = false }) {
   if (!state.dataLoaded || !state.currentUser || !state.cloudToken) return;
   const dialog = document.getElementById('form-risk-dialog');
-  setText('form-risk-title', formSummaryRiskLabels[kind]);
+  if (!dialog) return;
+  setText('form-risk-title', title);
   setText('form-risk-context', `${areaLabel} · ปีงบประมาณ ${state.fiscalYear} · ${rows.length} รายการ`);
+  setText('form-risk-date-label', dateLabel);
   setHtml('form-risk-body', rows.map(({ record, stage, tambon }) => `<tr>
     <td>${esc(record.full_name || 'ไม่ระบุชื่อ')}</td>
     <td>${esc((stage === 2 ? record.form_no || record.code : record.code) || 'ไม่ระบุรหัส')}</td>
-    <td>Env-As-0${stage}</td><td>${esc(tambon || 'ไม่ระบุ')}${record.moo ? ' / ม.' + esc(record.moo) : ''}</td>
-    <td>${esc(record.date_2q || 'ไม่ระบุ')}</td></tr>`).join('') ||
+    <td>Env-As-0${stage}${showScreeningDetails && stage !== 3 ? `<br>ความเสี่ยง${esc(record.risk_level || 'ไม่ระบุ')}` : ''}</td>
+    <td>${esc(tambon || 'ไม่ระบุ')}${record.moo ? ' / ม.' + esc(record.moo) : ''}${showScreeningDetails ? `<br>${esc(record.health_center || 'ไม่ระบุ รพ.สต.')}` : ''}</td>
+    <td>${esc(showScreeningDetails ? formatSampleDate(record[dateField]) : record[dateField] || 'ไม่ระบุ')}</td></tr>`).join('') ||
     '<tr><td colspan="5">ไม่มีรายการในกลุ่มนี้</td></tr>');
   if (!dialog.open) dialog.showModal();
 }
@@ -181,8 +257,10 @@ function clearFormSummaryRisk() {
 }
 
 document.addEventListener('click', event => {
-  const trigger = event.target.closest('button[data-risk-kind][data-risk-area]');
-  if (trigger) showFormSummaryRisk(trigger);
+  const riskTrigger = event.target.closest('button[data-risk-kind][data-risk-area]');
+  if (riskTrigger) return showFormSummaryRisk(riskTrigger);
+  const screeningTrigger = event.target.closest('button[data-form-stage][data-form-area][data-form-level]');
+  if (screeningTrigger) showFormSummaryScreeningList(screeningTrigger);
 });
 document.getElementById('form-risk-dialog')?.addEventListener('close', event => {
   if (!event.currentTarget.open) clearFormSummaryRisk();
@@ -215,10 +293,12 @@ function renderDashboardFollowups() {
   for (const kind of ['8Q', '9Q']) {
     const entries = dashboardFollowupEntries(kind);
     const bands = twoQFollowupForms[kind].bands;
-    const renderCells = (rows, band, label, emphasize = false) => formSummaryAreas.map(([area, areaLabel], index) => {
-      const count = area ? rows.filter(row => row.tambon === area).length : rows.length;
-      if (!state.dataLoaded) return '<td class="text-center">—</td>';
-      return `<td class="text-center">${count ? `<button type="button" class="dashboard-followup-count${emphasize ? ' dashboard-risk-high' : ''}"
+    const renderCells = (rows, band, label, emphasize = false) => formSummaryDetailedAreas.map((area, index) => {
+      const [, areaLabel, , areaKey] = area;
+      const count = rowsInFormSummaryArea(rows, area).length;
+      const cell = `<td class="text-center" data-summary-area="${areaKey}">`;
+      if (!state.dataLoaded) return `${cell}—</td>`;
+      return `${cell}${count ? `<button type="button" class="dashboard-followup-count${emphasize ? ' dashboard-risk-high' : ''}"
         data-dash-followup="${kind}" data-dash-band="${band}" data-dash-area="${index}"
         aria-label="${esc(`ดูรายชื่อ ${kind} ${label} ${areaLabel} ${count} รายการ`)}">${count}</button>` : '0'}</td>`;
     }).join('');
@@ -238,11 +318,11 @@ function showDashboardFollowupList(button) {
   if (!state.dataLoaded || !state.currentUser || !state.cloudToken) return;
   const kind = button.dataset.dashFollowup;
   const band = Number(button.dataset.dashBand);
-  const area = formSummaryAreas[Number(button.dataset.dashArea)];
+  const area = formSummaryDetailedAreas[Number(button.dataset.dashArea)];
   if (!Object.hasOwn(twoQFollowupForms, kind) || !area || ![-1, 0, 1, 2, 3].includes(band)) return;
   const form = twoQFollowupForms[kind];
-  const rows = dashboardFollowupEntries(kind)
-    .filter(row => (band === -1 || row.band === band) && (!area[0] || row.tambon === area[0]))
+  const rows = rowsInFormSummaryArea(dashboardFollowupEntries(kind), area)
+    .filter(row => band === -1 || row.band === band)
     .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date) ||
       String(a.record.full_name || '').localeCompare(String(b.record.full_name || ''), 'th'));
   setText('dashboard-followup-title', `รายชื่อผู้รับการประเมิน ${kind}`);
