@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แบบฟอร์มเปล่า | ระบบข้อมูลแหล่งแม่น้ำกก</title>
+  <link rel="stylesheet" href="forms.css">
+  <script src="forms.js" defer></script>
+</head>
+<body>
+  <main class="forms-main">
+    <header class="forms-header">
+      <div><h1 id="forms-title">แบบฟอร์มเปล่า</h1><p>ระบบข้อมูลแหล่งแม่น้ำกก อำเภอแม่อาย</p></div>
+      <a href="forms.html" id="forms-back" hidden>← แบบฟอร์มทั้งหมด</a>
+    </header>
+    <section id="forms-catalog" aria-label="รายการแบบฟอร์ม"></section>
+    <section aria-labelledby="forms-title" id="form-preview" hidden>
+      <div class="forms-actions">
+        <a id="form-download" download>ดาวน์โหลด PDF</a>
+        <button id="form-print" type="button" disabled>พิมพ์</button>
+        <span id="forms-page-count"></span>
+      </div>
+      <p id="forms-message" role="status"></p>
+      <div id="form-paper"></div>
+    </section>
+    <noscript>กรุณาเปิด JavaScript เพื่อดูตัวอย่างแบบฟอร์ม หรือดาวน์โหลดจากโฟลเดอร์ docs</noscript>
+  </main>
+</body>
+</html>

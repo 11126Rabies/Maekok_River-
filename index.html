@@ -11,11 +11,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="styles.css?v=as01-release-20261111" />
-</head>
+  <link rel="stylesheet" href="styles.css?v=maeai-dashboard-03-followup-1" />
+  <link rel="stylesheet" href="record-print.css?v=1" />
+  <link rel="stylesheet" href="2q-followup.css?v=1" />
+<style>
+.physician-app {max-width:1450px;margin:auto;padding:18px}.phys-head,.phys-toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.phys-head h2,.phys-card h3{margin:0 0 8px}.phys-head p,.phys-card p{margin:4px 0 12px;color:#53687b}.phys-badge{background:#fff2c7;color:#794c02;padding:7px 12px;border-radius:20px;font-weight:bold}.phys-notice{background:#eff6ff;border:1px solid #b9d4f7;border-radius:10px;padding:12px;margin:14px 0;color:#244c78}.phys-dashboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}.phys-stat,.phys-card{background:#fff;border:1px solid #dce5ed;border-radius:12px;padding:16px;box-shadow:0 3px 12px #20394a0b}.phys-stat strong{font-size:28px;display:block;color:#155e75}.phys-card{margin:14px 0}.phys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.phys-field{display:flex;flex-direction:column;gap:5px;font-size:14px}.phys-field input,.phys-field select,.phys-field textarea{width:100%;border:1px solid #bbc9d4;border-radius:7px;padding:9px;background:#fff;color:#172b3e;font:inherit}.phys-field textarea{min-height:70px;resize:vertical}.phys-section{border:1px solid #dde8ef;border-radius:9px;margin:12px 0;padding:14px}.phys-section h4{margin:0 0 12px;color:#075e70}.phys-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.physician-app button,.phys-file{border:1px solid #a9bdca;border-radius:7px;padding:9px 13px;background:#fff;color:#16465a;cursor:pointer;font:inherit}.physician-app .phys-primary{background:#087e8b;color:white;border-color:#087e8b}.phys-file input{display:none}.phys-scroll{overflow:auto}.phys-table{border-collapse:collapse;width:100%;min-width:650px}.phys-table th,.phys-table td{text-align:left;padding:10px;border-bottom:1px solid #e0e8ee}.phys-table th{background:#eff7fa}.phys-table button{margin-right:5px}.phys-danger{color:#ae2929!important}.phys-map{max-width:500px}.phys-map svg{width:100%;height:auto;touch-action:manipulation;border:1px solid #dce5ed;border-radius:8px;background:#f9fcff}.phys-help{font-size:13px;color:#53687b}.phys-lab{margin-top:16px}.phys-lab-images{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.phys-lab-images figure{margin:0;width:190px;border:1px solid #dce5ed;border-radius:8px;padding:8px}.phys-lab-images img{width:100%;height:160px;object-fit:contain;background:#f7fafc}.phys-lab-images figcaption{word-break:break-word;font-size:12px;padding:6px 0}.phys-preview{margin-top:10px;padding:12px;background:#f5f9fc;border-radius:8px}.phys-error{color:#b42318;font-weight:bold}
+
+.phys-preview-open{overflow:hidden}.phys-print-root:not([hidden]){position:fixed;inset:0;z-index:100000;background:#e5edf1;display:flex;flex-direction:column}.phys-preview-toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#073b4c;color:#fff}.phys-preview-toolbar button{padding:9px 13px;border:0;border-radius:6px;background:#fff;color:#073b4c;cursor:pointer}.phys-preview-scroll{overflow:auto;flex:1;padding:18px}.phys-doc{max-width:850px;margin:auto;background:#fff;color:#111;padding:22mm;box-shadow:0 2px 14px #142f3c30;font-family:Arial,Tahoma,sans-serif;font-size:13px;line-height:1.45}.phys-doc header{text-align:center}.phys-doc header h2{font-size:20px;margin:4px 0}.phys-doc header p{font-size:12px;margin:4px 0 16px}.phys-doc-warning{text-align:center;color:#974a12;border:1px solid #e8bd8b;background:#fff4e5;font-weight:bold;padding:5px}.phys-doc-section{margin:12px 0}.phys-doc-section h3{font-size:14px;color:#123a49;border-bottom:1px solid #9baeb6;padding-bottom:4px;margin-bottom:5px;break-after:avoid}.phys-doc-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.phys-doc-row{display:flex;gap:6px;border-bottom:1px dotted #c5c5c5;padding:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}.phys-doc-row b{flex:0 0 51%;font-weight:600}.phys-doc-row span{flex:1}.phys-doc-body{display:flex;align-items:start;gap:20px;padding:8px 0;break-inside:avoid}.phys-doc-body svg{width:230px;max-width:100%}.phys-doc-labs figure{margin:8px 0;break-inside:avoid}.phys-doc-labs img{display:block;max-width:100%;max-height:220mm;object-fit:contain}.phys-signature{margin:22px 0 0 auto;width:65%;break-inside:avoid}.phys-signature p{margin:7px 0}.phys-doc-labs figcaption{font-size:12px}@media(max-width:600px){.phys-doc{padding:15px}.phys-doc-grid{grid-template-columns:1fr}.phys-doc-body{display:block}}
+@media print{@page{size:A4;margin:12mm}body.phys-printing>*:not(#phys-print-root){display:none!important}body.phys-printing #phys-print-root:not([hidden]){position:static!important;display:block!important;background:white!important;overflow:visible!important}body.phys-printing{overflow:visible!important;background:white!important}.phys-preview-toolbar{display:none!important}.phys-preview-scroll{display:block;overflow:visible;padding:0}.phys-doc{box-shadow:none;margin:0;max-width:none;padding:0;font-size:10pt}.phys-doc-warning{color:#000;background:white;border:1px solid #999}.phys-doc-section h3{color:#000}.phys-doc-body svg{width:62mm}.phys-doc-labs img{max-height:215mm}}
+</style></head>
 <body>
 
   <!-- ==================== LOGIN MODAL / SCREEN ==================== -->
@@ -95,7 +102,8 @@
         <button class="nav-tab" data-tab="tab-sheets" onclick="switchTab('tab-sheets')">
           <i class="fa-brands fa-google-drive"></i> ตั้งค่า Google Sheets
         </button>
-      </nav>
+      <button class="nav-tab" data-tab="tab-physician" onclick="switchTab('tab-physician')">🩺 ตรวจร่างกายโดยแพทย์</button>
+</nav>
 
       <div class="topbar-user">
         <span id="sync-status-badge" class="badge badge-local" title="สถานะการเชื่อมต่อฐานข้อมูล">
@@ -177,35 +185,20 @@
           </div>
         </div>
 
-        <!-- Row 1: 3 Visual Analytics Cards (Water Wells) -->
-        <div class="dash-grid-3">
-          <!-- Card 1: By Well Type -->
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <h3><i class="fa-solid fa-faucet-drip"></i> สัดส่วนประเภทแหล่งน้ำ</h3>
-              <span class="badge-pill">แยกตามลักษณะบ่อ</span>
-            </div>
-            <div id="chart-well-types" class="bar-chart-container"></div>
+        <section class="dash-card form-summary-card" aria-labelledby="dashboard-form-summary-heading">
+          <div class="dash-card-header">
+            <h3 id="dashboard-form-summary-heading">สรุปจำนวนตามแบบบันทึก ปีงบประมาณ <span data-fiscal-year>2569</span></h3>
+            <a href="forms.html" target="_blank" rel="noopener" class="btn btn-sm btn-outline">ดู ดาวน์โหลด และพิมพ์แบบฟอร์มเปล่า</a>
           </div>
-
-          <!-- Card 2: By Distance from Kok River -->
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <h3><i class="fa-solid fa-ruler-horizontal"></i> ระยะห่างจากแม่น้ำกก (เมตร)</h3>
-              <span class="badge-pill">คลิกกรองตามระยะห่าง</span>
-            </div>
-            <div id="chart-well-distance" class="bar-chart-container"></div>
+          <div class="table-responsive">
+            <table class="pivot-table">
+              <thead><tr><th scope="col">แบบบันทึก / ผลคัดกรอง</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+              <tbody id="dashboard-form-summary-body"></tbody>
+            </table>
           </div>
-
-          <!-- Card 3: By Health Promoting Hospital (รพ.สต.) -->
-          <div class="dash-card">
-            <div class="dash-card-header">
-              <h3><i class="fa-solid fa-hospital"></i> แหล่งน้ำแยกตามเขตรับผิดชอบ รพ.สต.</h3>
-              <span class="badge-pill">ตามที่ระบุในต้นฉบับ</span>
-            </div>
-            <div id="chart-well-hc" class="bar-chart-container"></div>
-          </div>
-        </div>
+          <p class="data-note" id="dashboard-as03-summary-status" role="status" hidden></p>
+          <p class="data-note">ยอด 2Q+ นับตามวันที่คัดกรอง ถ้าไม่มีวันที่ใช้ปีของทะเบียน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02 และอยู่ได้ทั้งสองกลุ่มเสี่ยง กดตัวเลขสีแดงเพื่อดูรายชื่อ</p>
+        </section>
 
         <!-- Row 2: SEPARATED DISPLAY FOR TAB 1 (ประเมินแม่อาย 2569 244 ราย) VS TAB 2 (Env-As-02 / เก็บแม่อาย 2569 101 ราย) -->
         <div class="dash-grid-2">
@@ -271,16 +264,16 @@
           </div>
         </div>
 
-        <!-- Row 3: BREAKDOWN OF ENV-AS-01 BY TAMBON, BY HEALTH CENTER (รพ.สต.), AND BY VILLAGE (หมู่บ้าน) -->
+        <!-- Row 3: BREAKDOWN OF THE SCREENING AND INVESTIGATION REGISTRIES BY TAMBON, BY HEALTH CENTER (รพ.สต.), AND BY VILLAGE (หมู่บ้าน) -->
         <div class="dash-card" style="margin-bottom:18px; border-top: 4px solid #2563eb;">
           <div class="dash-card-header" style="flex-wrap:wrap; gap:10px;">
             <div>
-              <h3 style="font-size:16px; color:#1e3a8a;"><i class="fa-solid fa-sitemap"></i> ข้อมูลผู้สัมผัสสารหนู (Env-As-01) แยกรายตำบล, ราย รพ.สต. และรายหมู่บ้าน </h3>
-              <small style="color:#64748b;">แสดงผลคัดกรอง AS-01 และการติดตาม AS-02 แยกตามพื้นที่และปีงบประมาณที่เลือก</small>
+              <h3 style="font-size:16px; color:#1e3a8a;"><i class="fa-solid fa-sitemap"></i> ข้อมูลผู้สัมผัสสารหนู (Env-As-01 ถึง 03) แยกรายตำบล, ราย รพ.สต. และรายหมู่บ้าน </h3>
+              <small style="color:#64748b;">แสดงผลคัดกรอง AS-01 การติดตาม AS-02 และจำนวนสอบสวนโรค AS-03 ตามพื้นที่และปีงบประมาณที่เลือก</small>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <label style="font-size:12.5px; font-weight:600; color:#1e3a8a;">เลือกแท็บข้อมูลที่แสดง:</label>
-              <span id="dash-resp-tab-filter">แสดงทั้งสองขั้นตอนแยกกัน</span>
+              <span id="dash-resp-tab-filter">แสดงแยกตามแบบบันทึก</span>
             </div>
           </div>
 
@@ -292,7 +285,7 @@
               </h4>
               <div class="table-responsive">
                 <table id="dashboard-tambon-table" class="data-table compact-table stage-comparison">
-                  <thead><tr><th rowspan="2">ตำบล</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
+                  <thead><tr><th rowspan="2">ตำบล</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th><th rowspan="2" scope="col" class="hc-stage-as03">Env-As-03 · สอบสวนโรค<br><small>รวม (ราย)</small></th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
                   <tbody id="dash-resp-by-tambon-body"></tbody>
                   <tfoot id="dash-resp-by-tambon-foot"></tfoot>
                 </table>
@@ -306,7 +299,7 @@
               </h4>
               <div class="table-responsive">
                 <table id="dashboard-hc-table" class="data-table compact-table stage-comparison">
-                  <thead><tr><th rowspan="2">รพ.สต.</th><th rowspan="2">พื้นที่</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
+                  <thead><tr><th rowspan="2">รพ.สต.</th><th rowspan="2">พื้นที่</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th><th rowspan="2" scope="col" class="hc-stage-as03">Env-As-03 · สอบสวนโรค<br><small>รวม (ราย)</small></th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
                   <tbody id="dash-resp-by-hc-body"></tbody>
                   <tfoot id="dash-resp-by-hc-foot"></tfoot>
                 </table>
@@ -318,17 +311,19 @@
           <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
               <h4 style="font-size:13.5px; color:#0f172a; margin:0;">
-                <i class="fa-solid fa-house-chimney-user" style="color:#d97706;"></i> 3. แยกตามรายหมู่บ้าน (ตำบล / หมู่ที่ / รพ.สต.) แยกการคัดกรอง AS-01 และติดตาม AS-02
+                <i class="fa-solid fa-house-chimney-user" style="color:#d97706;"></i> 3. แยกตามรายหมู่บ้าน (ตำบล / หมู่ที่ / รพ.สต.) 
               </h4>
               <span style="font-size:12px; color:#64748b;">คลิกแถวหมู่บ้านหรือปุ่ม “ดูรายชื่อ” เพื่อดูและแก้ไขข้อมูลรายบุคคล</span>
             </div>
             <div class="table-responsive" style="max-height:360px;">
               <table id="dashboard-moo-table" class="data-table compact-table stage-comparison">
-                <thead><tr><th rowspan="2">ตำบล</th><th rowspan="2">หมู่ที่</th><th rowspan="2">รพ.สต.</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th><th rowspan="2">ข้อมูลระยะสัมผัส</th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
+                <thead><tr><th rowspan="2">ตำบล</th><th rowspan="2">หมู่ที่</th><th rowspan="2">รพ.สต.</th><th colspan="4" class="hc-stage-as01">ผลคัดกรอง Env-As-01</th><th colspan="4" class="hc-stage-as02">ติดตาม / เก็บปัสสาวะ Env-As-02</th><th rowspan="2" scope="col" class="hc-stage-as03">Env-As-03 · สอบสวนโรค<br><small>รวม (ราย)</small></th><th rowspan="2">ข้อมูลระยะสัมผัส</th></tr><tr><th class="hc-stage-as01">รวม (ราย)</th><th class="hc-stage-as01">ต่ำ</th><th class="hc-stage-as01"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as01"><span class="dashboard-risk-high">มาก</span></th><th class="hc-stage-as02">รวม (ราย)</th><th class="hc-stage-as02">ต่ำ</th><th class="hc-stage-as02"><span class="dashboard-risk-medium">ปานกลาง</span></th><th class="hc-stage-as02"><span class="dashboard-risk-high">มาก</span></th></tr></thead>
                 <tbody id="dash-resp-by-moo-body"></tbody>
                   <tfoot id="dash-resp-by-moo-foot"></tfoot>
               </table>
             </div>
+            <p id="dashboard-as03-area-status" class="data-note dashboard-as03-note" role="status" hidden></p>
+            <p class="data-note dashboard-as03-note">Env-As-03 ใช้ รพ.สต. ที่ระบุในรายการ หรืออ้างอิงจากทะเบียน AS-01 และ AS-02 ของตำบลและหมู่เดียวกันเมื่อพบเพียงแห่งเดียว หากข้อมูลไม่พอหรือพบหลายแห่งจะแสดง “ไม่ระบุ”</p>
             <p id="dashboard-risk-missing-note" class="data-note" hidden></p>
           </div>
         </div>
@@ -379,6 +374,65 @@
                 <tbody id="dash-moo-breakdown-body"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <section class="dash-card form-summary-card dashboard-followup" aria-labelledby="dashboard-followup-heading">
+          <div class="dash-card-header">
+            <h3 id="dashboard-followup-heading">ผลประเมินต่อเนื่อง 8Q และ 9Q · ปีงบประมาณ <span data-fiscal-year>2569</span></h3>
+          </div>
+          <div class="dash-grid-2">
+            <div>
+              <h4 id="dashboard-8q-title">8Q · ประเมินแนวโน้มการฆ่าตัวตาย</h4>
+              <div class="table-responsive">
+                <table class="pivot-table" aria-labelledby="dashboard-8q-title">
+                  <thead><tr><th scope="col">ช่วงคะแนน</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+                  <tbody id="dashboard-8q-body"></tbody>
+                  <tfoot id="dashboard-8q-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h4 id="dashboard-9q-title">9Q · ประเมินอาการซึมเศร้า</h4>
+              <div class="table-responsive">
+                <table class="pivot-table" aria-labelledby="dashboard-9q-title">
+                  <thead><tr><th scope="col">ช่วงคะแนน</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+                  <tbody id="dashboard-9q-body"></tbody>
+                  <tfoot id="dashboard-9q-foot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+          <p class="data-note">กดจำนวนเพื่อดูรายชื่อและคะแนนรายบุคคล ระบบนับผลล่าสุดของแต่ละแบบในแต่ละทะเบียนตามวันที่ประเมิน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02</p>
+        </section>
+
+        <!-- Water source charts -->
+        <div class="dash-grid-3">
+          <!-- Card 1: By Well Type -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3><i class="fa-solid fa-faucet-drip"></i> สัดส่วนประเภทแหล่งน้ำ</h3>
+              <span class="badge-pill">แยกตามลักษณะบ่อ</span>
+            </div>
+            <div id="chart-well-types" class="bar-chart-container"></div>
+          </div>
+
+          <!-- Card 2: By Distance from Kok River -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3><i class="fa-solid fa-ruler-horizontal"></i> ระยะห่างจากแม่น้ำกก (เมตร)</h3>
+              <span class="badge-pill">คลิกกรองตามระยะห่าง</span>
+            </div>
+            <div id="chart-well-distance" class="bar-chart-container"></div>
+          </div>
+
+          <!-- Card 3: By Health Promoting Hospital (รพ.สต.) -->
+          <div class="dash-card">
+            <div class="dash-card-header">
+              <h3><i class="fa-solid fa-hospital"></i> แหล่งน้ำแยกตามเขตรับผิดชอบ รพ.สต.</h3>
+              <span class="badge-pill">ตามที่ระบุในต้นฉบับ</span>
+            </div>
+            <div id="chart-well-hc" class="bar-chart-container"></div>
           </div>
         </div>
       </div>
@@ -511,6 +565,14 @@
       </div>
     </main>
 
+<main id="tab-physician" class="tab-content"><div class="dashboard-wrapper physician-app">
+<div class="phys-head"><div><h2>🩺 แบบตรวจร่างกายโดยแพทย์</h2><p>สำหรับผู้ที่มีผลตรวจสารหนูรวมในปัสสาวะเกินค่าอ้างอิง เพื่อตรวจซ้ำและตรวจร่างกายเพิ่มเติม</p></div></div>
+<div class="phys-notice">ข้อมูลจะบันทึกในส่วนกลางหลังระบบยืนยัน กรุณาตรวจสอบความถูกต้องก่อนบันทึก</div>
+<div class="phys-dashboard" id="phys-dashboard"></div>
+<div class="phys-card"><div class="phys-toolbar"><div><h3>รายการตรวจร่างกาย</h3><p>สรุปจากรายการในหน้านี้เท่านั้น</p></div><button type="button" class="phys-primary" onclick="physNew()">+ เพิ่มรายการตรวจ</button></div><div class="phys-scroll"><table class="phys-table"><thead><tr><th>เลขที่</th><th>ชื่อ-สกุล</th><th>วันที่ตรวจ</th><th>สรุปผลตรวจสุขภาพ</th><th>จัดการ</th></tr></thead><tbody id="phys-rows"></tbody></table></div></div>
+<div class="phys-card"><h3>นำเข้าข้อมูลจำนวนมาก</h3><p>ดาวน์โหลดเทมเพลต กรอกข้อมูล แล้วบันทึกเป็น CSV UTF-8 ก่อนนำเข้า ระบบตรวจสอบและแสดงตัวอย่างก่อนเพิ่มรายการ รายการที่เลขที่ซ้ำจะไม่ถูกเพิ่ม</p><div class="phys-actions"><button type="button" onclick="physDownload()">⬇ ดาวน์โหลดเทมเพลต CSV</button><button type="button" onclick="physGuide()">คำอธิบายเทมเพลต</button><label class="phys-file">เลือกไฟล์ CSV<input id="phys-import-file" type="file" accept=".csv,text/csv" onchange="physPreviewImport(event)"></label></div><div id="phys-import-preview"></div><div id="phys-guide"></div></div>
+<div class="phys-card" id="phys-form-card"><div class="phys-toolbar"><div><h3 id="phys-form-title">บันทึกแบบตรวจร่างกาย</h3><p>ช่องที่ไม่ได้ประเมินให้เว้นว่าง ระบบจะไม่ถือว่าเป็นผลปกติ</p></div><button type="button" onclick="physNew()">ล้างแบบฟอร์ม</button></div><form id="phys-form"><div id="phys-fields"></div><div class="phys-actions"><button type="submit" class="phys-primary">บันทึกรายการ</button><button type="button" onclick="physNew()">ยกเลิก / ล้าง</button></div></form></div>
+</div></main>
     <!-- ==================== TAB 2: SCREENING SYSTEM (ENV-AS-01, ENV-AS-02 & 2Q + DASHBOARD) ==================== -->
     <main id="tab-screening" class="tab-content">
       <div class="dashboard-wrapper">
@@ -532,6 +594,8 @@
             </button>
           </div>
         </div>
+
+        <p class="form-library-shortcut"><a href="forms.html" target="_blank" rel="noopener" class="btn btn-sm btn-outline">ดู ดาวน์โหลด และพิมพ์แบบฟอร์มเปล่า Env-As-01 ถึง 03 และ 2Q+</a></p>
 
         <!-- Screening Dashboard (Env-As-01 Tab 1 vs Tab 2, Env-As-02, and 2Q Analytics) -->
         <div class="dash-grid-3">
@@ -583,8 +647,9 @@
               <button class="btn btn-outline" id="btn-subtab-as02" onclick="switchScreeningSubTab('as02')">
                 <i class="fa-solid fa-vial"></i> 2. ทะเบียนแบบฟอร์ม Env-As-02 (ซักประวัติก่อนเก็บตัวอย่าง)
               </button>
+              <button class="btn btn-outline" id="btn-subtab-as03" onclick="switchScreeningSubTab('as03')">แบบ Env-As-03</button>
               <button class="btn btn-outline" id="btn-subtab-2q" onclick="switchScreeningSubTab('2q')">
-                <i class="fa-solid fa-brain"></i> 3. ทะเบียนคัดกรองสุขภาพจิต 2Q
+                <i class="fa-solid fa-brain"></i> 3. ทะเบียนคัดกรองสุขภาพจิต 2Q+
               </button>
             </div>
             <div class="header-actions">
@@ -656,7 +721,8 @@
           </div>
 
           <!-- Sub-view 3: 2Q Mental Health Screening Table -->
-          <div id="subview-2q" style="display:none;">
+          <div id="subview-2q" style="display:none;"><div class="content-card"><strong>นำเข้าผล 2Q Plus จำนวนมาก</strong><p>ดาวน์โหลดรายชื่อรหัสรายการจากปีที่เลือก และใช้รหัสรายการเพื่อป้องกันการจับคู่ผิด</p><button type="button" class="btn btn-outline" onclick="q2Template()">เทมเพลต CSV</button> <button type="button" class="btn btn-outline" onclick="q2IdList()">ดาวน์โหลดรหัสรายการ</button> <button type="button" class="btn btn-outline" onclick="q2Guide()">คำอธิบายเทมเพลต</button><p><label>เลือกไฟล์ CSV UTF-8 <input type="file" id="q2-csv" accept=".csv,text/csv" onchange="q2Preview(event)"></label></p><div id="q2-guide"></div><div id="q2-preview"></div></div>
+            <p class="two-q-followup-hint">เมื่อผลคัดกรอง 2Q+ พบความเสี่ยง เจ้าหน้าที่เลือกเปิดแบบประเมิน 8Q หรือ 9Q ได้จากแถวรายชื่อ</p>
             <div class="filter-toolbar">
               <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
@@ -668,13 +734,13 @@
                 <option value="GENERAL_153">ผลคัดกรองขั้นแรก</option>
               </select>
               <select id="scr-2q-status" onchange="renderScreening2QTable()">
-                <option value="ALL">ทุกสถานะการคัดกรอง 2Q</option>
+                <option value="ALL">ทุกสถานะการคัดกรอง 2Q Plus</option><option value="POSITIVE">ผล 2Q เป็นบวก</option><option value="PLUS_LIFE">ตอบมีข้อไม่อยากมีชีวิต</option>
                 <option value="เสี่ยงภาวะซึมเศร้า (2Q+)">มีความเสี่ยงภาวะซึมเศร้า (2Q Positive)</option>
                 <option value="ปกติ (2Q-)">ปกติ ไม่พบความเสี่ยง (2Q Negative)</option>
                 <option value="ยังไม่คัดกรอง">รอการคัดกรอง 2Q</option>
               </select>
               <button class="btn btn-primary btn-sm" style="background:#7c3aed; border-color:#6d28d9;" onclick="open2QModal()">
-                <i class="fa-solid fa-plus"></i> + บันทึกผลคัดกรอง 2Q
+                <i class="fa-solid fa-plus"></i> + บันทึกผลคัดกรอง 2Q+
               </button>
             </div>
             <div class="table-responsive" style="max-height:460px;">
@@ -688,7 +754,7 @@
                     <th>ความเสี่ยงสารหนู</th>
                     <th>ข้อ 1: หดหู่ เศร้า ท้อแท้</th>
                     <th>ข้อ 2: เบื่อ ไม่เพลิดเพลิน</th>
-                    <th>สรุปผลคัดกรอง 2Q</th>
+                    <th>ข้อเพิ่ม: ไม่อยากมีชีวิต (1 เดือน)</th><th>ผล 2 ข้อแรก</th>
                     <th>วันที่คัดกรอง / ผู้ประเมิน</th>
                     <th>จัดการ</th>
                   </tr>
@@ -698,6 +764,7 @@
             </div>
           </div>
 
+          <div id="subview-as03" style="display:none"></div>
         </div>
       </div>
     </main>
@@ -815,6 +882,8 @@
             </thead>
             <tbody id="pivot-summary-body"></tbody>
           </table>
+          <p class="data-note" id="pivot-as03-summary-status" role="status" hidden></p>
+          <p class="data-note">ยอดรวมมีทุกพื้นที่ กดตัวเลขสีแดงในส่วน 2Q+ เพื่อดูรายชื่อ</p>
         </div><div class="pivot-summary-box"><h4>ผู้รับการคัดกรอง AS-01 แยกรายหมู่บ้าน</h4><div class="table-responsive"><table class="pivot-table"><thead><tr><th>ตำบล</th><th>หมู่ที่</th><th>จำนวน (ราย)</th></tr></thead><tbody id="village-screening-summary-body"></tbody></table></div><p class="data-note">นับตามทะเบียน AS-01 ของปีงบประมาณที่เลือก</p></div></div>
 
         <div class="filter-toolbar">
@@ -1099,6 +1168,7 @@
           </div>
         </div>
 
+        <div class="cloud-box" style="margin-bottom:16px"><h3>เทมเพลตเพิ่มเติม</h3><p>แต่ละส่วนมีปุ่มดาวน์โหลดเทมเพลต คำอธิบาย และตัวอย่างตรวจสอบก่อนนำเข้า</p><button class="btn btn-outline btn-sm" onclick="switchTab('tab-screening');switchScreeningSubTab('2q')">2Q Plus</button> <button class="btn btn-outline btn-sm" onclick="switchTab('tab-screening');switchScreeningSubTab('as03')">Env-As-03</button> <button class="btn btn-outline btn-sm" onclick="switchTab('tab-physician')">ตรวจร่างกายโดยแพทย์</button><p class="data-note">ไฟล์สำรอง JSON เดิมในหน้านี้ยังไม่รวมตาราง Env-As-03 ผลตรวจแพทย์ และภาพแนบ กรุณาสำรองชีตและโฟลเดอร์ไฟล์แนบแยกต่างหาก</p></div>
         <!-- 4 Bulk Import Cards -->
         <div class="form-grid-4" style="margin-bottom:20px;">
           <!-- Template 1: Water Wells -->
@@ -2743,13 +2813,90 @@
     </div>
   </div>
 
+  <dialog id="form-risk-dialog" class="form-risk-dialog" aria-labelledby="form-risk-title" aria-describedby="form-risk-context">
+    <div class="form-risk-heading">
+      <div><h3 id="form-risk-title"></h3><p class="data-note" id="form-risk-context"></p></div>
+      <form method="dialog"><button type="submit" class="btn btn-sm btn-outline" autofocus>ปิด</button></form>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th scope="col">ชื่อ–สกุล</th><th scope="col">รหัสแบบ</th><th scope="col">ทะเบียน</th><th scope="col">พื้นที่</th><th scope="col">วันที่คัดกรอง</th></tr></thead>
+        <tbody id="form-risk-body"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog id="dashboard-followup-dialog" class="form-risk-dialog dashboard-followup-dialog" aria-labelledby="dashboard-followup-title" aria-describedby="dashboard-followup-context">
+    <div class="form-risk-heading">
+      <div><h3 id="dashboard-followup-title"></h3><p class="data-note" id="dashboard-followup-context"></p></div>
+      <form method="dialog"><button type="submit" class="btn btn-sm btn-outline" autofocus>ปิด</button></form>
+    </div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th scope="col">ชื่อ–สกุล</th><th scope="col">รหัสแบบ</th><th scope="col">ทะเบียน</th><th scope="col">พื้นที่</th><th scope="col">วันที่ประเมิน</th><th scope="col">คะแนน</th><th scope="col">ผลประเมิน</th></tr></thead>
+        <tbody id="dashboard-followup-list"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog id="two-q-followup-dialog" class="two-q-followup-dialog" aria-labelledby="two-q-followup-title" aria-describedby="two-q-followup-person">
+    <header class="two-q-followup-header">
+      <div><h3 id="two-q-followup-title"></h3><p id="two-q-followup-person"></p></div>
+      <button id="two-q-followup-close" type="button" class="btn btn-outline">ปิด</button>
+    </header>
+    <form id="two-q-followup-form">
+      <fieldset id="two-q-followup-fields" class="two-q-followup-body">
+        <div id="two-q-followup-date-row">
+          <label for="two-q-followup-date">วันที่ประเมิน</label>
+          <input id="two-q-followup-date" type="date" required>
+        </div>
+        <p id="two-q-followup-context"></p>
+        <div id="two-q-followup-questions"></div>
+      </fieldset>
+      <footer class="two-q-followup-footer">
+        <div aria-live="polite">
+          <p id="two-q-followup-score"></p>
+          <p id="two-q-followup-note"></p>
+        </div>
+        <p id="two-q-followup-status" role="status"></p>
+        <button id="two-q-followup-save" type="submit" class="btn btn-primary" disabled>บันทึกผลประเมิน</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="screening-record-dialog" class="screening-record-dialog" aria-labelledby="screening-record-title">
+    <div class="screening-record-toolbar">
+      <h3 id="screening-record-title"></h3>
+      <div class="screening-record-actions">
+        <label for="screening-record-version">ฉบับแบบฟอร์ม
+          <select id="screening-record-version">
+            <option value="as01-mae-ai">สสอ.แม่อาย</option>
+            <option value="as01-guide">ต้นฉบับจากคู่มือ</option>
+          </select>
+        </label>
+        <button id="screening-record-print-button" type="button" class="btn btn-primary" disabled>พิมพ์ / บันทึกเป็น PDF</button>
+        <form method="dialog"><button type="submit" class="btn btn-outline" autofocus>ปิด</button></form>
+      </div>
+    </div>
+    <p id="screening-record-status" role="status"></p>
+    <div id="screening-record-preview" class="screening-record-preview"></div>
+  </dialog>
+  <div id="screening-record-print-root" hidden></div>
+
   <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <!-- Seed Data (147 Water Wells + 130 Env-As-01 + Env-As-02) -->
   <script src="data.js?v=online-20261031"></script>
   <!-- Main Application Logic -->
   <script src="water-history.js?v=online-20261031"></script>
   <script src="import-templates.js?v=as01-release-20261111"></script>
-  <script src="app.js?v=as01-release-20261111"></script>
-</body>
+  <script src="app.js?v=maeai-20261129-r1"></script>
+  <script src="as03-form.js?v=maeai-filled-forms-1"></script>
+  <script src="dashboard-forms.js?v=2"></script>
+  <script src="extensions.js?v=maeai-dashboard-03-followup-1"></script>
+  <script src="record-print-layouts.js?v=1"></script>
+  <script src="record-print.js?v=1"></script>
+  <script src="2q-followup.js?v=maeai-20261129-r1"></script>
+  <script defer src="physician-production.js"></script>
+<div id="phys-print-root" class="phys-print-root" hidden role="dialog" aria-modal="true" aria-label="ตัวอย่างแบบตรวจร่างกาย"><div class="phys-preview-toolbar"><strong>ตัวอย่างแบบตรวจร่างกายโดยแพทย์</strong><div><button type="button" onclick="physPrintNow()">🖨 พิมพ์แบบตรวจ</button> <button id="phys-print-close" type="button" onclick="physClosePreview()">ปิดหน้าตัวอย่าง</button></div></div><div class="phys-preview-scroll"><div id="phys-print-area"></div></div></div></body>
 </html>

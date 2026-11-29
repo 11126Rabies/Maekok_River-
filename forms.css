@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f0f5f8;
+  color: #132d3d;
+  font: 16px/1.6 "Noto Sans Thai", Tahoma, sans-serif;
+}
+
+.forms-main { margin: 0 auto; max-width: 920px; padding: 28px 18px; }
+.forms-header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+h1 { font-size: clamp(22px, 4vw, 30px); line-height: 1.35; margin: 0; }
+h2 { font-size: 19px; margin: 0; }
+p { margin: 4px 0 12px; }
+a { color: #00675e; }
+#forms-catalog:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr)); gap: 12px; }
+#forms-catalog article { padding: 16px; background: #fff; border: 1px solid #d4e1e8; border-radius: 12px; }
+.forms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.forms-actions a, .forms-actions button {
+  border: 1px solid #8eabae;
+  border-radius: 7px;
+  background: #fff;
+  color: #004e47;
+  font: inherit;
+  padding: 5px 11px;
+  text-decoration: none;
+}
+.forms-actions button:not(:disabled) { cursor: pointer; }
+.forms-actions button:disabled { opacity: 0.55; }
+.forms-actions a:hover, .forms-actions button:not(:disabled):hover { background: #e0f2ef; }
+#forms-message:empty { display: none; }
+#form-paper { margin-top: 14px; }
+.form-sheet { display: block; width: 100%; height: auto; background: #fff; margin: 0 auto 14px; border: 1px solid #d4e1e8; }
+
+@page { size: A4 portrait; margin: 6mm; }
+@media print {
+  body, .forms-main { margin: 0; padding: 0; background: #fff; max-width: none; }
+  .forms-header, #forms-catalog, .forms-actions, #forms-message, noscript { display: none; }
+  #form-paper { margin: 0; }
+  .form-sheet {
+    width: 196mm;
+    height: 283mm;
+    object-fit: contain;
+    margin: 0 auto;
+    border: 0;
+    break-inside: avoid;
+  }
+  .form-sheet + .form-sheet { break-before: page; }
+}

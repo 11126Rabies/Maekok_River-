@@ -1,0 +1,107 @@
+.screening-record-dialog {
+  border: 1px solid #b9ccd6;
+  border-radius: 12px;
+  width: min(920px, 96vw);
+  max-height: 94vh;
+  margin: auto;
+  padding: 0;
+  color: #142b3a;
+  background: #e9f0f3;
+}
+
+.screening-record-dialog::backdrop { background: #0b263eb3; }
+
+.screening-record-toolbar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #c8d8df;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.screening-record-toolbar h3 { margin: 0; font-size: 1.03rem; }
+
+.screening-record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.screening-record-actions label { display: flex; gap: 6px; align-items: center; }
+.screening-record-actions label[hidden] { display: none; }
+.screening-record-actions select { border: 1px solid #b7c9d3; border-radius: 6px; background: #fff; color: inherit; padding: 6px; font: inherit; }
+
+#screening-record-status { margin: 16px; }
+#screening-record-status:empty { display: none; }
+.screening-record-preview { padding: 14px; }
+
+.screening-print-sheet, .screening-print-supplement, .screening-print-investigation {
+  display: block;
+  max-width: 810px;
+  margin: 0 auto 14px;
+  background: #fff;
+  box-shadow: 0 2px 12px #17364b1f;
+}
+
+.screening-print-sheet { position: relative; width: 100%; }
+.screening-print-sheet > img { display: block; width: 100%; height: auto; }
+.screening-print-sheet > .screening-print-ink { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+
+.screening-print-supplement, .screening-print-investigation {
+  padding: 22px;
+  color: #142b3a;
+  overflow-wrap: anywhere;
+}
+
+.screening-print-supplement h3, .screening-print-investigation h2, .screening-print-investigation h3 { margin: 0 0 5px; }
+.screening-print-reference { margin: 0 0 12px; font-weight: 600; }
+.screening-print-extras { margin: 0; }
+.screening-print-extras div {
+  display: grid;
+  grid-template-columns: minmax(28%, 1fr) 2fr;
+  align-items: start;
+  gap: 8px 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.screening-print-extras dt { font-weight: 600; }
+.screening-print-extras dd { margin: 0; white-space: pre-wrap; }
+.screening-print-investigation .draft-section { border: 0; box-shadow: none; padding: 0; margin: 18px 0 0; }
+.screening-print-investigation .draft-section h3 { padding: 5px 6px; border-bottom: 1px solid #9aa8b4; font-size: 1em; }
+.screening-print-investigation .draft-question { margin: 7px 0; border: 0; padding: 0; }
+.screening-print-investigation .draft-fields { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.screening-print-investigation .draft-option { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.screening-print-investigation .draft-option label { min-width: 0; }
+.screening-print-investigation .draft-input { display: inline; overflow-wrap: anywhere; }
+.screening-print-investigation strong + .screening-print-answer { margin-inline-start: 7px; }
+.screening-print-investigation .screening-print-answer { color: #0e3150; margin-inline-start: 6px; font-weight: 600; white-space: pre-wrap; }
+.screening-print-check { margin-inline-end: 4px; }
+.screening-print-map { display: block; border: 1px solid #a6b6bf; width: 100%; margin: 8px 0; }
+.screening-print-investigation small { display: block; margin-top: 8px; }
+
+@media print {
+  body.screening-record-printing > :not(#screening-record-print-root) { display: none !important; }
+  body.screening-record-printing { background: #fff !important; overflow: visible !important; margin: 0; }
+  body.screening-record-printing #screening-record-print-root { display: block !important; margin: 0; }
+  .screening-print-sheet, .screening-print-supplement, .screening-print-investigation {
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+  }
+  .screening-print-sheet { break-inside: avoid; }
+  .screening-print-sheet + .screening-print-sheet,
+  .screening-print-sheet + .screening-print-supplement { break-before: page; }
+  .screening-print-supplement, .screening-print-investigation {
+    padding: 0;
+    color: #000;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+  .screening-print-extras div,
+  .screening-print-investigation .draft-option,
+  .screening-print-map { break-inside: avoid; }
+  .screening-print-investigation h2, .screening-print-investigation h3,
+  .screening-print-investigation strong { break-after: avoid; }
+}

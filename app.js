@@ -4,8 +4,8 @@
  * พื้นที่ ต.ท่าตอน และ ต.แม่นาวาง อ.แม่อาย จ.เชียงใหม่
  */
 
-// ลิงก์ Google Apps Script Web App URL เริ่มต้น (สามารถกดปุ่มฝังลิงก์ลงไฟล์ app.js ถาวรได้จากหน้าตั้งค่า)
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz-v4XWwtZtgslTkOPey4lhIarPZOLiPci1_VsdqBGbdXYpp28dv_wHNYnZTlUb3oTt/exec';
+// ใช้ลิงก์ของฐานกลางจากการตั้งค่าในเบราว์เซอร์
+const DEFAULT_GAS_URL = '';
 
 const STORAGE_KEY_GAS_URL = 'MAEAI_ONLINE_GAS_URL_V1';
 
@@ -227,6 +227,13 @@ function setLoginMessage(message) {
  const el=document.getElementById('login-error');if(el){el.textContent=message;el.style.display=message?'block':'none';}
 }
 function clearSessionData() {
+ for(const url of state.knowledgeObjectUrls||[])URL.revokeObjectURL(url);
+ state.knowledgeObjectUrls=new Set();
+ if(typeof clear2QFollowup==='function')clear2QFollowup();
+ if(typeof clearDashboardFollowupList==='function')clearDashboardFollowupList();
+ if(typeof clearScreeningRecordPreview==='function')clearScreeningRecordPreview();
+ if(typeof clearFormSummaryRisk==='function')clearFormSummaryRisk();
+ if(window.physClearSession)window.physClearSession();if(window.as03ClearSession)window.as03ClearSession();
  state.sessionEpoch=(state.sessionEpoch||0)+1;
  for(const request of state.activeCloudRequests||[])request.abort();
  state.cloudToken=null;state.currentUser=null;state.dataLoaded=false;state.cloudVerified=false;
@@ -295,6 +302,7 @@ function switchTab(tabId) {
 
   const target = document.getElementById(tabId);
   if (target) target.classList.add('active');
+  if(tabId==='tab-physician'&&window.physLoad)window.physLoad();
 
   const btn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
   if (btn) btn.classList.add('active');
@@ -328,10 +336,12 @@ function switchScreeningSubTab(mode) {
   if (sub1) sub1.style.display = mode === 'as01' ? 'block' : 'none';
   if (sub2) sub2.style.display = mode === 'as02' ? 'block' : 'none';
   if (sub3) sub3.style.display = mode === '2q' ? 'block' : 'none';
+  const sub4=document.getElementById('subview-as03');if(sub4)sub4.style.display=mode==='as03'?'block':'none';if(mode==='as03'&&window.openAs03)window.openAs03();
 
   if (btn1) btn1.className = mode === 'as01' ? 'btn btn-primary' : 'btn btn-outline';
   if (btn2) btn2.className = mode === 'as02' ? 'btn btn-primary' : 'btn btn-outline';
   if (btn3) btn3.className = mode === '2q' ? 'btn btn-primary' : 'btn btn-outline';
+  const btn4=document.getElementById('btn-subtab-as03');if(btn4)btn4.className=mode==='as03'?'btn btn-primary':'btn btn-outline';
 }
 
 function filterRespondentsByBreakdown(tambon, hc, moo, tabMode) {
@@ -547,29 +557,29 @@ function renderMapMarkers() {
       const wellIcon = L.divIcon({
         className: 'custom-well-icon',
         html: `<div style="background:${bg}; color:#fff; width:28px; height:28px; border-radius:6px; border:2px solid #fff; box-shadow:0 2px 5px rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700;">
-                 ${well.sample_code ? well.sample_code : '<i class="fa-solid fa-faucet-drip"></i>'}
+                 ${well.sample_code ? esc(well.sample_code) : '<i class="fa-solid fa-faucet-drip"></i>'}
                </div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14]
       });
 
-      const userNamesHtml = linkedUsers.slice(0, 5).map(u => `<li>${u.full_name} (${u.code || '-'}) - คะแนน ${u.total_score}</li>`).join('');
+      const userNamesHtml = linkedUsers.slice(0, 5).map(u => `<li>${esc(u.full_name)} (${esc(u.code || '-')}) - คะแนน ${esc(u.total_score)}</li>`).join('');
       const moreCount = linkedUsers.length > 5 ? `<li>...และอีก ${linkedUsers.length - 5} ราย</li>` : '';
       const attCount = Array.isArray(well.attachments) ? well.attachments.length : 0;
 
       const popupHtml = `
         <div style="min-width:265px; font-family:'Sarabun',sans-serif;">
           <div style="font-weight:700; font-size:14px; color:#0f766e; margin-bottom:4px;">
-            🚰 [${well.well_id}] ${well.well_name}
+            🚰 [${esc(well.well_id)}] ${esc(well.well_name)}
           </div>
           <div style="font-size:12.5px; line-height:1.45;">
-            <b>ประเภท:</b> ${well.well_type} ${well.sample_code ? `<span style="background:#ffe4e6;color:#be123c;padding:1px 6px;border-radius:4px;font-weight:700;">ส่งตรวจ ${well.sample_code}</span>` : ''}<br/>
-            <b>ที่ตั้ง:</b> บ้านเลขที่ ${well.house_no || '-'} หมู่ ${well.moo} ต.${well.tambon}<br/>
-            <b>พิกัด UTM:</b> E ${well.utm_e || '-'}, N ${well.utm_n || '-'}<br/>
+            <b>ประเภท:</b> ${esc(well.well_type)} ${well.sample_code ? `<span style="background:#ffe4e6;color:#be123c;padding:1px 6px;border-radius:4px;font-weight:700;">ส่งตรวจ ${esc(well.sample_code)}</span>` : ''}<br/>
+            <b>ที่ตั้ง:</b> บ้านเลขที่ ${esc(well.house_no || '-')} หมู่ ${esc(well.moo)} ต.${esc(well.tambon)}<br/>
+            <b>พิกัด UTM:</b> E ${esc(well.utm_e || '-')}, N ${esc(well.utm_n || '-')}<br/>
             <b>พิกัด Lat/Lng:</b> ${lat.toFixed(5)}, ${lng.toFixed(5)}<br/>
-            <b>ห่างแม่น้ำกก:</b> <b>${well.distance_river_m} เมตร</b> (${well.distance_band})<br/>
-            <b>การใช้น้ำ:</b> ${well.usage_type || '-'} (${well.user_count || 1} คน)<br/>
-            <b>รพ.สต.:</b> ${well.health_center || '-'}<br/>
+            <b>ห่างแม่น้ำกก:</b> <b>${esc(well.distance_river_m)} เมตร</b> (${esc(well.distance_band)})<br/>
+            <b>การใช้น้ำ:</b> ${esc(well.usage_type || '-')} (${esc(well.user_count || 1)} คน)<br/>
+            <b>รพ.สต.:</b> ${esc(well.health_center || '-')}<br/>
             <b>รูปภาพ/เอกสารแนบ:</b> <b>${attCount} / 5 ไฟล์</b>
           </div>
           <hr style="margin:6px 0; border:none; border-top:1px solid #e2e8f0;"/>
@@ -579,9 +589,9 @@ function renderMapMarkers() {
           </div>
           <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
             ${wellGoogleMapsLink(lat,lng)}
-            <button onclick="openWellModal('${well.well_id}')" style="padding:4px 8px; background:#0f766e; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">แก้ไข/เพิ่มรูป</button>
-            <button onclick="openWellGalleryModal('${well.well_id}')" style="padding:4px 8px; background:#0369a1; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📷 รูปภาพ (${attCount})</button>
-            <button onclick="filterPeopleByWell('${well.well_id}')" style="padding:4px 8px; background:#0284c7; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">ดูผู้ใช้น้ำ</button>
+            <button onclick="openWellModal(${htmlJsString(well.well_id)})" style="padding:4px 8px; background:#0f766e; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">แก้ไข/เพิ่มรูป</button>
+            <button onclick="openWellGalleryModal(${htmlJsString(well.well_id)})" style="padding:4px 8px; background:#0369a1; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">📷 รูปภาพ (${attCount})</button>
+            <button onclick="filterPeopleByWell(${htmlJsString(well.well_id)})" style="padding:4px 8px; background:#0284c7; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">ดูผู้ใช้น้ำ</button>
           </div>
         </div>
       `;
@@ -636,29 +646,29 @@ function renderMapMarkers() {
       const popupHtml = `
         <div style="min-width:250px; font-family:'Sarabun',sans-serif;">
           <div style="font-weight:700; font-size:14px; color:#0f172a;">
-            👤 ${person.full_name} <span style="color:#0284c7;">(${person.code || '-'})</span>
+            👤 ${esc(person.full_name)} <span style="color:#0284c7;">(${esc(person.code || '-')})</span>
           </div>
           <div style="font-size:12.5px; margin-top:4px; line-height:1.45;">
             <b>แท็บข้อมูล:</b> ${person.is_urine_target ? '<span style="color:#15803d;font-weight:700;">รายชื่อเก็บปัสสาวะ (รายชื่อขั้น 2)</span>' : '<span style="color:#0369a1;font-weight:700;">การตอบกลับ (ขั้นแรก)</span>'}<br/>
-            <b>อายุ/เพศ:</b> ${person.age || '-'} ปี (${person.gender})<br/>
-            <b>ที่อยู่:</b> บ้านเลขที่ ${person.house_no || '-'} หมู่ ${person.moo} ต.${person.tambon}<br/>
-            <b>รพ.สต.:</b> ${person.health_center || '-'}<br/>
-            <b>ระยะเวลาที่สัมผัส:</b> <b>${person.exposure_years !== '' && person.exposure_years !== undefined ? person.exposure_years + ' ปี' : '-'}</b><br/>
+            <b>อายุ/เพศ:</b> ${esc(person.age || '-')} ปี (${esc(person.gender)})<br/>
+            <b>ที่อยู่:</b> บ้านเลขที่ ${esc(person.house_no || '-')} หมู่ ${esc(person.moo)} ต.${esc(person.tambon)}<br/>
+            <b>รพ.สต.:</b> ${esc(person.health_center || '-')}<br/>
+            <b>ระยะเวลาที่สัมผัส:</b> <b>${esc(person.exposure_years !== '' && person.exposure_years !== undefined ? person.exposure_years + ' ปี' : '-')}</b><br/>
             <b>ผลคัดกรอง 2Q:</b> ${format2QBadge(person.status_2q)}<br/>
-            <b>แหล่งน้ำที่เชื่อมโยง:</b> <span style="color:#0f766e; font-weight:600;">[${person.well_id}] ${linkedWell ? linkedWell.well_name : ''}</span>
+            <b>แหล่งน้ำที่เชื่อมโยง:</b> <span style="color:#0f766e; font-weight:600;">[${esc(person.well_id)}] ${esc(linkedWell ? linkedWell.well_name : '')}</span>
           </div>
           <div style="margin-top:6px; padding:6px 8px; background:#f1f5f9; border-radius:6px; font-size:12.5px;">
-            คะแนนความเสี่ยง: <b>${person.total_score}</b> คะแนน &rarr; 
-            <b style="color:${fillColor}">ระดับ${person.risk_level}</b>
+            คะแนนความเสี่ยง: <b>${esc(person.total_score)}</b> คะแนน &rarr; 
+            <b style="color:${fillColor}">ระดับ${esc(person.risk_level)}</b>
           </div>
           <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-            <button onclick="openRespondentModal('${person.id}')" style="padding:4px 8px; background:#16a34a; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
+            <button onclick="openRespondentModal(${htmlJsString(person.id)})" style="padding:4px 8px; background:#16a34a; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
               แก้ไข Env-As-01
             </button>
-            <button onclick="open2QModal('${person.id}')" style="padding:4px 8px; background:#7c3aed; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
+            <button onclick="open2QModal(${htmlJsString(person.id)})" style="padding:4px 8px; background:#7c3aed; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
               🧠 คัดกรอง 2Q
             </button>
-            <button onclick="openEnvAs02ForRespondent('${person.id}')" style="padding:4px 8px; background:#0284c7; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
+            <button onclick="openEnvAs02ForRespondent(${htmlJsString(person.id)})" style="padding:4px 8px; background:#0284c7; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:12px;">
               Env-As-02
             </button>
           </div>
@@ -879,7 +889,7 @@ function populateAs02RespondentDropdown() {
   const sel = document.getElementById('as02-fill-from-resp');
   if (!sel) return;
   sel.innerHTML = `<option value="">-- เลือกเพื่อดึงข้อมูลส่วนบุคคลจาก Env-As-01 (${state.respondents.length} ราย) อัตโนมัติ --</option>` +
-    state.respondents.map(r => `<option value="${r.id}">[${r.code}] ${r.full_name} (ม.${r.moo} ต.${r.tambon} - คะแนน ${r.total_score})</option>`).join('');
+    state.respondents.map(r => `<option value="${esc(r.id)}">[${esc(r.code)}] ${esc(r.full_name)} (ม.${esc(r.moo)} ต.${esc(r.tambon)} - คะแนน ${esc(r.total_score)})</option>`).join('');
 }
 
 function autofillAs02FromRespondent(respId) {
@@ -1251,23 +1261,26 @@ function renderWellFilesPreview() {
   }
 
   container.innerHTML = state.currentWellAttachments.map((att, idx) => {
+    const url = evidenceLink(att.dataUrl, true);
+    if (!url) return `<div class="well-att-card"><span>${esc(att.name)}</span>
+      <button type="button" class="well-att-del" onclick="removeWellAttachment(${idx})" title="ลบไฟล์นี้">&times;</button></div>`;
     if (att.type === 'image') {
       return `
         <div class="well-att-card">
-          <img src="${att.dataUrl}" alt="${att.name}" onclick="window.open('${att.dataUrl}')" title="คลิกเพื่อดูภาพขนาดเต็ม">
+          <img src="${esc(url)}" alt="${esc(att.name)}" onclick="window.open(${htmlJsString(url)},'_blank','noopener')" title="คลิกเพื่อดูภาพขนาดเต็ม">
           <button type="button" class="well-att-del" onclick="removeWellAttachment(${idx})" title="ลบไฟล์นี้">&times;</button>
-          <div class="well-att-name" title="${att.name}">${att.name} (${att.size_kb} KB)</div>
+          <div class="well-att-name" title="${esc(att.name)}">${esc(att.name)} (${esc(att.size_kb)} KB)</div>
         </div>
       `;
     } else {
       return `
         <div class="well-att-card">
-          <div class="well-att-pdf-box" onclick="window.open('${att.dataUrl}')" title="คลิกเพื่อเปิดไฟล์ PDF">
+          <div class="well-att-pdf-box" onclick="window.open(${htmlJsString(url)},'_blank','noopener')" title="คลิกเพื่อเปิดไฟล์ PDF">
             <i class="fa-solid fa-file-pdf"></i>
             <div>PDF</div>
           </div>
           <button type="button" class="well-att-del" onclick="removeWellAttachment(${idx})" title="ลบไฟล์นี้">&times;</button>
-          <div class="well-att-name" title="${att.name}">${att.name} (${att.size_kb} KB)</div>
+          <div class="well-att-name" title="${esc(att.name)}">${esc(att.name)} (${esc(att.size_kb)} KB)</div>
         </div>
       `;
     }
@@ -1289,14 +1302,14 @@ function openWellGalleryModal(wellId) {
   if (!modal || !body) return;
 
   const atts = Array.isArray(well.attachments) ? well.attachments : [];
-  title.innerHTML = `<i class="fa-solid fa-images"></i> รูปภาพและเอกสารจุดแหล่งน้ำ: [${well.well_id}] ${well.well_name}`;
+  title.innerHTML = `<i class="fa-solid fa-images"></i> รูปภาพและเอกสารจุดแหล่งน้ำ: [${esc(well.well_id)}] ${esc(well.well_name)}`;
 
   if (atts.length === 0) {
     body.innerHTML = `
       <div style="text-align:center; padding:35px 20px; color:#64748b;">
         <i class="fa-regular fa-image" style="font-size:48px; opacity:0.4; margin-bottom:12px;"></i>
         <p>ยังไม่มีการแนบรูปภาพหรือเอกสารสำหรับจุดแหล่งน้ำนี้</p>
-        <button class="btn btn-primary" onclick="closeWellGalleryModal(); openWellModal('${well.well_id}');" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="closeWellGalleryModal(); openWellModal(${htmlJsString(well.well_id)});" style="margin-top:10px;">
           <i class="fa-solid fa-upload"></i> คลิกที่นี่เพื่อเพิ่มรูปภาพ / PDF
         </button>
       </div>
@@ -1305,25 +1318,27 @@ function openWellGalleryModal(wellId) {
     body.innerHTML = `
       <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
         <div style="font-size:13px; color:#475569;">
-          จุดบ่อน้ำ: <b>${well.well_name}</b> (ม.${well.moo} ต.${well.tambon}) | ไฟล์แนบทั้งหมด <b>${atts.length} ไฟล์</b>
+          จุดบ่อน้ำ: <b>${esc(well.well_name)}</b> (ม.${esc(well.moo)} ต.${esc(well.tambon)}) | ไฟล์แนบทั้งหมด <b>${atts.length} ไฟล์</b>
         </div>
-        <button class="btn btn-sm btn-outline" onclick="closeWellGalleryModal(); openWellModal('${well.well_id}');">
+        <button class="btn btn-sm btn-outline" onclick="closeWellGalleryModal(); openWellModal(${htmlJsString(well.well_id)});">
           <i class="fa-solid fa-pen"></i> แก้ไข/เพิ่มรูป
         </button>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
-        ${atts.map((att, i) => {
+        ${atts.map(att => {
+          const url = evidenceLink(att.dataUrl, true);
+          if (!url) return `<p>${esc(att.name)} · ไม่สามารถเปิดไฟล์นี้ได้</p>`;
           if (att.type === 'image') {
             return `
               <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:8px; display:flex; flex-direction:column;">
-                <a href="${att.dataUrl}" target="_blank" download="${att.name}" title="คลิกเพื่อดูภาพเต็ม / ดาวน์โหลด">
-                  <img src="${att.dataUrl}" alt="${att.name}" style="width:100%; height:160px; object-fit:cover; border-radius:6px; cursor:zoom-in;">
+                <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" download="${esc(att.name)}" title="คลิกเพื่อดูภาพเต็ม / ดาวน์โหลด">
+                  <img src="${esc(url)}" alt="${esc(att.name)}" style="width:100%; height:160px; object-fit:cover; border-radius:6px; cursor:zoom-in;">
                 </a>
-                <div style="margin-top:6px; font-size:12px; font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${att.name}</div>
-                <div style="font-size:11px; color:#64748b; margin-top:2px;">${att.uploaded_at || ''} (${att.size_kb || '-'} KB)</div>
+                <div style="margin-top:6px; font-size:12px; font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${esc(att.name)}</div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(att.uploaded_at || '')} (${esc(att.size_kb || '-')} KB)</div>
                 <div style="margin-top:6px; display:flex; gap:6px;">
-                  <a href="${att.dataUrl}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none; flex:1; text-align:center;">ดูรูปใหญ่</a>
-                  <a href="${att.dataUrl}" download="${att.name}" class="btn btn-xs btn-primary" style="text-decoration:none; flex:1; text-align:center;">ดาวน์โหลด</a>
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline" style="text-decoration:none; flex:1; text-align:center;">ดูรูปใหญ่</a>
+                  <a href="${esc(url)}" download="${esc(att.name)}" class="btn btn-xs btn-primary" style="text-decoration:none; flex:1; text-align:center;">ดาวน์โหลด</a>
                 </div>
               </div>
             `;
@@ -1334,11 +1349,11 @@ function openWellGalleryModal(wellId) {
                   <i class="fa-solid fa-file-pdf" style="font-size:42px; margin-bottom:8px;"></i>
                   <span style="font-weight:700; font-size:13px;">เอกสาร PDF</span>
                 </div>
-                <div style="margin-top:6px; font-size:12px; font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${att.name}</div>
-                <div style="font-size:11px; color:#64748b; margin-top:2px;">${att.uploaded_at || ''} (${att.size_kb || '-'} KB)</div>
+                <div style="margin-top:6px; font-size:12px; font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${esc(att.name)}</div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">${esc(att.uploaded_at || '')} (${esc(att.size_kb || '-')} KB)</div>
                 <div style="margin-top:6px; display:flex; gap:6px;">
-                  <a href="${att.dataUrl}" target="_blank" class="btn btn-xs btn-outline" style="text-decoration:none; flex:1; text-align:center;">เปิดอ่าน</a>
-                  <a href="${att.dataUrl}" download="${att.name}" class="btn btn-xs btn-primary" style="text-decoration:none; flex:1; text-align:center;">ดาวน์โหลด</a>
+                  <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline" style="text-decoration:none; flex:1; text-align:center;">เปิดอ่าน</a>
+                  <a href="${esc(url)}" download="${esc(att.name)}" class="btn btn-xs btn-primary" style="text-decoration:none; flex:1; text-align:center;">ดาวน์โหลด</a>
                 </div>
               </div>
             `;
@@ -1384,7 +1399,7 @@ function openWellModal(wellId = null) {
   if (wellId) {
     const w = state.wells.find(item => item.well_id === wellId);
     if (!w) return;
-    title.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลแหล่งน้ำ (${w.well_id})`;
+    title.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลแหล่งน้ำ (${esc(w.well_id)})`;
     document.getElementById('well-id').value = w.well_id;
     document.getElementById('well-id').readOnly = true;
     document.getElementById('well-sample-code').value = w.sample_code || '';
@@ -1557,7 +1572,7 @@ function openDetailedRespondentModal(respId = null) {
   if (respId) {
     const r = state.respondents.find(item => item.id === respId);
     if (!r) return;
-    title.innerHTML = `<i class="fa-solid fa-user-pen"></i> แก้ไขแบบฟอร์ม Env-As-01: ${r.full_name} (${r.code})`;
+    title.innerHTML = `<i class="fa-solid fa-user-pen"></i> แก้ไขแบบฟอร์ม Env-As-01: ${esc(r.full_name)} (${esc(r.code)})`;
     document.getElementById('resp-id').value = r.id;
     document.getElementById('resp-code').value = r.code || '';
     if (document.getElementById('resp-survey-date')) document.getElementById('resp-survey-date').value = r.survey_date || '';
@@ -2039,6 +2054,7 @@ function renderKnowledgeDocs() {
   });
 
   grid.innerHTML = filtered.map(doc => {
+    const url = evidenceLink(doc.file_url);
     let iconClass = 'kb-icon-pdf';
     let iconTag = '<i class="fa-solid fa-file-pdf"></i>';
     if (doc.file_type === 'image' || /\.(jpg|jpeg|png|webp)$/i.test(doc.file_url || '')) {
@@ -2055,24 +2071,24 @@ function renderKnowledgeDocs() {
           <div class="kb-card-top">
             <div class="kb-icon ${iconClass}">${iconTag}</div>
             <div>
-              <span class="badge-pill" style="font-size:11px;">${doc.category || 'คู่มือแนวทาง'}</span>
-              <h3 style="font-size:15px; margin-top:4px; line-height:1.35;">${doc.title}</h3>
+              <span class="badge-pill" style="font-size:11px;">${esc(doc.category || 'คู่มือแนวทาง')}</span>
+              <h3 style="font-size:15px; margin-top:4px; line-height:1.35;">${esc(doc.title)}</h3>
             </div>
           </div>
-          <p style="font-size:12.5px; color:#475569; margin-top:10px;">${doc.description || ''}</p>
+          <p style="font-size:12.5px; color:#475569; margin-top:10px;">${esc(doc.description || '')}</p>
           <div class="kb-meta">
-            <div><i class="fa-solid fa-building-shield"></i> ${doc.author || '-'}</div>
-            <div><i class="fa-regular fa-calendar"></i> วันที่อัปเดต: ${doc.date || '-'}</div>
+            <div><i class="fa-solid fa-building-shield"></i> ${esc(doc.author || '-')}</div>
+            <div><i class="fa-regular fa-calendar"></i> วันที่อัปเดต: ${esc(doc.date || '-')}</div>
           </div>
         </div>
         <div class="kb-actions">
-          <button class="btn btn-sm btn-primary" onclick="previewKnowledgeDoc('${doc.id}')">
+          <button class="btn btn-sm btn-primary" onclick="previewKnowledgeDoc(${htmlJsString(doc.id)})">
             <i class="fa-solid fa-book-open-reader"></i> เปิดอ่านในหน้าเว็บ
           </button>
-          <a href="${doc.file_url || '#'}" target="_blank" download="${doc.file_name || ''}" class="btn btn-sm btn-outline" style="text-decoration:none;">
+          ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" download="${esc(doc.file_name || '')}" class="btn btn-sm btn-outline" style="text-decoration:none;">
             <i class="fa-solid fa-download"></i> ดาวน์โหลด / เปิดแท็บใหม่
-          </a>
-          ${!doc.is_builtin ? `<button class="btn btn-sm btn-danger" onclick="deleteKnowledgeDoc('${doc.id}')" title="ลบเอกสาร"><i class="fa-solid fa-trash"></i></button>` : ''}
+          </a>` : ''}
+          ${!doc.is_builtin ? `<button class="btn btn-sm btn-danger" onclick="deleteKnowledgeDoc(${htmlJsString(doc.id)})" title="ลบเอกสาร"><i class="fa-solid fa-trash"></i></button>` : ''}
         </div>
       </div>
     `;
@@ -2088,21 +2104,30 @@ function previewKnowledgeDoc(docId) {
   const bodyEl = document.getElementById('kb-viewer-body');
   const dlLink = document.getElementById('kb-viewer-download');
 
-  titleEl.innerHTML = `<i class="fa-solid fa-book-open"></i> ${doc.title}`;
-  dlLink.href = doc.file_url || '#';
+  titleEl.innerHTML = `<i class="fa-solid fa-book-open"></i> ${esc(doc.title)}`;
+  const url = evidenceLink(doc.file_url);
+  dlLink.hidden = !url;
+  dlLink.style.display = url ? '' : 'none';
+  dlLink.href = url || '#';
+  dlLink.rel = 'noopener noreferrer';
   if (doc.file_name) dlLink.setAttribute('download', doc.file_name);
+  else dlLink.removeAttribute('download');
 
   const isImg = doc.file_type === 'image' || /\.(jpg|jpeg|png|gif|webp)$/i.test(doc.file_url || '') || (doc.file_url && doc.file_url.startsWith('data:image/'));
-  if (isImg) {
+  if (!url) {
+    bodyEl.textContent = 'ไฟล์นี้ไม่มีลิงก์เอกสารที่เปิดได้ กรุณาตรวจสอบกับผู้ดูแลระบบ';
+  } else if (isImg) {
     bodyEl.innerHTML = `
       <div style="flex:1; overflow:auto; display:flex; align-items:center; justify-content:center; padding:20px;">
-        <img src="${doc.file_url}" alt="${doc.title}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; background:#fff;" />
+        <img src="${esc(url)}" alt="${esc(doc.title)}" referrerpolicy="no-referrer" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; background:#fff;" />
       </div>
     `;
-  } else {
+  } else if (!/^https?:/i.test(url) && (/\.pdf$/i.test(url) || /^data:application\/pdf;/i.test(url))) {
     bodyEl.innerHTML = `
-      <iframe src="${doc.file_url}" style="width:100%; height:100%; border:none; flex:1; background:#fff;" title="${doc.title}"></iframe>
+      <iframe src="${esc(url)}" style="width:100%; height:100%; border:none; flex:1; background:#fff;" title="${esc(doc.title)}"></iframe>
     `;
+  } else {
+    bodyEl.textContent = 'เปิดเอกสารจากปุ่ม “ดาวน์โหลด / เปิดแท็บใหม่”';
   }
 
   modal.style.display = 'flex';
@@ -2155,6 +2180,7 @@ async function handleSaveKnowledgeDoc(e) {
       });
     } else if (!fileUrl) {
       fileUrl = URL.createObjectURL(file);
+      (state.knowledgeObjectUrls ||= new Set()).add(fileUrl);
       alert('หมายเหตุ: ไฟล์มีขนาดใหญ่เกิน 4.5 MB ระบบได้สร้างลิงก์เปิดดูสำหรับเซสชันนี้แล้ว หากต้องการให้เปิดได้ถาวรบน GitHub Pages แนะนำให้นำไฟล์ไปวางในโฟลเดอร์โปรเจกต์หรืออัปโหลดขึ้น Google Drive แล้ววางลิงก์ครับ');
     }
   } else if (fileUrl) {
@@ -2184,7 +2210,7 @@ async function handleSaveKnowledgeDoc(e) {
     action: 'saveKnowledgeDoc',
     data: {
       ...newDoc,
-      file_url: newDoc.file_url.startsWith('data:') ? `[ไฟล์แนบ: ${fileName}]` : newDoc.file_url
+      file_url: /^(?:data:|blob:)/i.test(newDoc.file_url) ? `[ไฟล์แนบ: ${fileName}]` : newDoc.file_url
     }
   });
 }
@@ -2233,10 +2259,25 @@ function initializeFiscalYears() {
  let saved;try{saved=localStorage.getItem('MAEAI_ONLINE_FISCAL_YEAR');}catch(e){}
  state.fiscalYear=Number(saved)||2569;
 }
-function refreshFiscalYearOptions() {
+function renderFiscalYearSelect() {
  const select=document.getElementById('fiscal-year-filter');if(!select)return;
- const years=[...new Set([2569,fiscalYearFromDate(bangkokToday()),state.fiscalYear,...state.respondents.map(r=>recordFiscalYear(r,1)),...state.envAs02.map(r=>recordFiscalYear(r,2)),...state.waterLabs.map(r=>recordFiscalYear(r,'water'))].filter(Boolean))].sort((a,b)=>b-a);
- select.innerHTML=years.map(y=>`<option value="${y}" ${y===Number(state.fiscalYear)?'selected':''}>ปีงบประมาณ ${y}</option>`).join('');
+ const years=[...new Set([
+  2569,fiscalYearFromDate(bangkokToday()),state.fiscalYear,
+  ...state.respondents.map(r=>recordFiscalYear(r,1)),
+  ...state.envAs02.map(r=>recordFiscalYear(r,2)),
+  ...state.waterLabs.map(r=>recordFiscalYear(r,'water')),
+  ...(window.as03SummarySnapshot?.().records || []).map(as03FiscalYear),
+  ...dashboardFollowupYears(),
+ ].filter(Boolean))].sort((a,b)=>b-a);
+ const options=years.map(y=>`<option value="${y}">ปีงบประมาณ ${y}</option>`).join('');
+ if(select.dataset.fiscalYears!==years.join(',')){
+  select.innerHTML=options;
+  select.dataset.fiscalYears=years.join(',');
+ }
+ select.value=String(state.fiscalYear);
+}
+function refreshFiscalYearOptions() {
+ renderFiscalYearSelect();
  document.querySelectorAll('[data-fiscal-year]').forEach(el=>el.textContent=state.fiscalYear);
  // Keep option labels and legacy headings aligned with the selected year.
  const walk=document.createTreeWalker(document.getElementById('app-container'),NodeFilter.SHOW_TEXT);
@@ -2250,6 +2291,7 @@ function refreshFiscalYearOptions() {
  setText('registry-csv-label','ส่งออกทะเบียนปีที่เลือก');
 }
 function setFiscalYearFilter(value) {
+ clearDashboardFollowupList();
  state.fiscalYear=Number(value)||2569;
  try{localStorage.setItem('MAEAI_ONLINE_FISCAL_YEAR',String(state.fiscalYear));}catch(e){}
  refreshAllViews();
@@ -2280,6 +2322,24 @@ const DATA_VERSION = 'MAEAI_FISCAL_20261030_V2';
 const RELEASE_VERSION = '2026-11-11-as01-survey';
 const ONLINE_API_REVISION = 'MAEAI_ONLINE_20261031';
 function esc(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// Encode JavaScript arguments before putting them in a quoted HTML event attribute.
+function htmlJsString(value) {
+ return esc(JSON.stringify(String(value ?? '')));
+}
+function evidenceLink(value, wellAttachment=false) {
+ const url=String(value??'').trim();
+ if(!url||/[\x00-\x1f\x7f]/.test(url))return '';
+ if(/^data:(?:image\/(?:jpeg|jpg|png|gif|webp)|application\/pdf);base64,[a-z0-9+/]+=*$/i.test(url))return url;
+ if(wellAttachment)return '';
+ if(state.knowledgeObjectUrls?.has(url))return url;
+ if(/^data:application\/(?:msword|vnd\.ms-excel|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation));base64,[a-z0-9+/]+=*$/i.test(url))return url;
+ if(/^https?:\/\//i.test(url)){
+  try{const parsed=new URL(url);return parsed.username||parsed.password?'':parsed.href;}catch{return '';}
+ }
+ if(/^(?:\.\/)?(?:[\w\u0E00-\u0E7F][\w\u0E00-\u0E7F .()_-]*\/)*[\w\u0E00-\u0E7F][\w\u0E00-\u0E7F .()_-]*\.(?:pdf|png|jpe?g|gif|webp|docx?|xlsx?|pptx)$/i.test(url))return url;
+ return '';
+}
+
 function setText(id, value) { const el=document.getElementById(id); if(el) el.textContent=value; }
 function setHtml(id, value) { const el=document.getElementById(id); if(el) el.innerHTML=value; }
 function valueOrBlank(v) { return v === null || v === undefined || v === '' ? '' : v; }
@@ -2296,7 +2356,7 @@ function hasCorruptedEncoding(arr) { return !Array.isArray(arr); }
 function renderWellsTable() {
  const q=document.getElementById('well-search')?.value||'',t=document.getElementById('well-filter-tambon')?.value||'ALL',type=document.getElementById('well-filter-type')?.value||'ALL',dist=document.getElementById('well-filter-dist')?.value||'ALL',hc=document.getElementById('well-filter-hc')?.value||'ALL';
  const rows=state.wells.filter(w=>(t==='ALL'||w.tambon===t)&&(type==='ALL'||type==='SAMPLE_ONLY'&&w.sample_code||w.well_type===type)&&(dist==='ALL'||w.distance_band===dist)&&(hc==='ALL'||w.health_center===hc)&&(!q||[w.well_id,w.sample_code,w.well_name,w.owner_name,w.house_no,w.moo,w.tambon].join(' ').toLowerCase().includes(q.toLowerCase())));
- setHtml('wells-table-body',rows.map(w=>`<tr><td>${w.seq}</td><td>${esc(w.sample_code||'ไม่ระบุ')}</td><td>${esc(w.well_id)}</td><td>${esc(w.well_name)}${w.source_issues?.length?'<br><small>'+esc(w.source_issues.join('; '))+'</small>':''}</td><td>บ้าน ${esc(w.house_no||'ไม่ระบุ')} ม.${esc(w.moo)} ต.${esc(w.tambon)}</td><td>${esc(w.well_type)}${w.depth_meters?' ลึก '+esc(w.depth_meters)+' ม.':''}</td><td><a href="javascript:void(0)" onclick="focusOnMap(${Number(w.latitude)},${Number(w.longitude)})">${Number(w.latitude).toFixed(5)}, ${Number(w.longitude).toFixed(5)}</a><br><small>UTM ${esc(w.utm_e)}, ${esc(w.utm_n)}</small></td><td>${w.distance_river_m===null?'ไม่ระบุ':w.distance_river_m+' ม.'}<br><small>${esc(w.distance_band)}</small></td><td>${esc(w.usage_type||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-outline" onclick="openWellGalleryModal('${esc(w.well_id)}')">${(w.attachments||[]).length} ไฟล์</button></td><td>${w.user_count===null?'ไม่ระบุ':w.user_count+' คน'}</td><td>${esc(w.health_center||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-primary" onclick="openWellModal('${esc(w.well_id)}')">แก้ไข</button> <button class="btn btn-sm btn-outline" onclick="openWaterLabForWell('${esc(w.well_id)}')">ผลตรวจ</button> <button class="btn btn-sm btn-danger" onclick="deleteWell('${esc(w.well_id)}')">ลบ</button></td></tr>`).join('')||'<tr><td colspan="13">ไม่พบข้อมูล</td></tr>');
+ setHtml('wells-table-body',rows.map(w=>`<tr><td>${esc(w.seq)}</td><td>${esc(w.sample_code||'ไม่ระบุ')}</td><td>${esc(w.well_id)}</td><td>${esc(w.well_name)}${w.source_issues?.length?'<br><small>'+esc(w.source_issues.join('; '))+'</small>':''}</td><td>บ้าน ${esc(w.house_no||'ไม่ระบุ')} ม.${esc(w.moo)} ต.${esc(w.tambon)}</td><td>${esc(w.well_type)}${w.depth_meters?' ลึก '+esc(w.depth_meters)+' ม.':''}</td><td><a href="javascript:void(0)" onclick="focusOnMap(${Number(w.latitude)},${Number(w.longitude)})">${Number(w.latitude).toFixed(5)}, ${Number(w.longitude).toFixed(5)}</a><br><small>UTM ${esc(w.utm_e)}, ${esc(w.utm_n)}</small></td><td>${esc(w.distance_river_m===null?'ไม่ระบุ':w.distance_river_m+' ม.')}<br><small>${esc(w.distance_band)}</small></td><td>${esc(w.usage_type||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-outline" onclick="openWellGalleryModal(${htmlJsString(w.well_id)})">${(w.attachments||[]).length} ไฟล์</button></td><td>${w.user_count===null?'ไม่ระบุ':w.user_count+' คน'}</td><td>${esc(w.health_center||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-primary" onclick="openWellModal(${htmlJsString(w.well_id)})">แก้ไข</button> <button class="btn btn-sm btn-outline" onclick="openWaterLabForWell(${htmlJsString(w.well_id)})">ผลตรวจ</button> <button class="btn btn-sm btn-danger" onclick="deleteWell(${htmlJsString(w.well_id)})">ลบ</button></td></tr>`).join('')||'<tr><td colspan="13">ไม่พบข้อมูล</td></tr>');
 }
 
 // One-time enrichment of blank legacy fields. Existing values and later explicit clears survive.
@@ -2400,27 +2460,45 @@ function dashboardStageCountCells(as01,as02) {
   return values.map((value,i)=>`<td class="dashboard-stage-${stage}" data-stage="${stage}" data-count-kind="${['total','low','medium','high'][i]}"><span${i===2?' class="dashboard-risk-medium"':i===3&&value>0?' class="dashboard-risk-high"':''}>${value}</span></td>`).join('');
  }).join('');
 }
-function dashboardTotalRow(as01,as02,groupColumns,withExposure=false) {
+function dashboardInvestigationCell(investigations, rows) {
+ return `<td class="dashboard-stage-as03" data-stage="as03" data-count-kind="total">${investigationCount(investigations, rows)}</td>`;
+}
+function dashboardTotalRow(as01,as02,investigations,groupColumns,withExposure=false) {
  const labels=['ทุกหมู่บ้าน','ทุก รพ.สต.'];
  const extra=Array.from({length:groupColumns-1},(_,i)=>`<td>${groupColumns===2?'ทุกพื้นที่':labels[i]}</td>`).join('');
  const known=as01.filter(r=>historyValuePresent(r.exposure_years)).length;
- return `<tr class="dashboard-total-row"><th scope="row">รวมทั้งหมด</th>${extra}${dashboardStageCountCells(as01,as02)}${withExposure?`<td>ระบุ ${known}/${as01.length} ราย</td>`:''}</tr>`;
+ return `<tr class="dashboard-total-row"><th scope="row">รวมทั้งหมด</th>${extra}${dashboardStageCountCells(as01,as02)}${dashboardInvestigationCell(investigations,investigations.rows)}${withExposure?`<td>ระบุ ${known}/${as01.length} ราย</td>`:''}</tr>`;
 }
 // Village lists use authenticated in-memory records; editing reuses existing record forms.
-function dashboardVillageRecords(tambon,moo) {
- const matches=r=>dashboardGroupLabel(r.tambon)===dashboardGroupLabel(tambon)&&dashboardGroupLabel(r.moo)===dashboardGroupLabel(moo);
+function dashboardVillageRecords(tambon,moo,investigations=investigationDashboardSnapshot()) {
+ const matches=r=>dashboardGroupLabel(r.tambon)===dashboardGroupLabel(tambon)&&dashboardGroupLabel(dashboardMooKey(r.moo))===dashboardGroupLabel(dashboardMooKey(moo));
  return [
   ...yearRows(state.respondents).filter(matches).map(record=>({stage:1,record})),
-  ...yearRows(state.envAs02,2).filter(matches).map(record=>({stage:2,record}))
+  ...yearRows(state.envAs02,2).filter(matches).map(record=>({stage:2,record})),
+  ...investigations.rows.filter(matches).map(record=>({stage:3,record}))
  ].sort((a,b)=>Number(historyValuePresent(a.record.health_center))-Number(historyValuePresent(b.record.health_center))||a.stage-b.stage||String(a.record.code||a.record.id).localeCompare(String(b.record.code||b.record.id),'th',{numeric:true}));
 }
-function dashboardVillageDialogMarkup(tambon,moo) {
- const rows=dashboardVillageRecords(tambon,moo);
+function dashboardVillageDialogMarkup(tambon,moo,investigations=investigationDashboardSnapshot()) {
+ const rows=dashboardVillageRecords(tambon,moo,investigations);
  const counts=[1,2].map(stage=>rows.filter(r=>r.stage===stage).length);
+ const investigationTotal=investigationCount(investigations,rows.filter(item=>item.stage===3));
+ const investigationText=typeof investigationTotal==='number'?`${investigationTotal} ราย`:investigationTotal;
+ const body=rows.map(({stage,record:r})=>{
+  const date=stage===1?r.survey_date:stage===2?r.interview_date:(typeof r.date==='string'?r.date.slice(0,10):'');
+  const center=historyValuePresent(r.health_center)?r.health_center:
+    stage===3?'ไม่ระบุ':'ยังไม่ระบุ — กรุณาแก้ไข';
+  const riskClass=r.risk_level==='มาก'?' class="dashboard-risk-high"':r.risk_level==='ปานกลาง'?' class="dashboard-risk-medium"':'';
+  return `<tr${stage===3?' class="dashboard-village-as03"':''}><td>AS-0${stage}</td>
+   <td>${esc(r.code||r.form_no||r.id)}</td><td>${esc(date||'ไม่ระบุ')}</td>
+   <td>${esc(r.full_name||'ไม่ระบุ')}</td><td>${esc(center)}${r.inferredHealthCenter?'<br><small>อิงทะเบียนหมู่บ้าน</small>':''}</td>
+   <td><span${riskClass}>${esc(stage===3?'—':r.risk_level||'ไม่ระบุ')}</span></td>
+   <td><button type="button" class="btn btn-sm btn-primary" data-village-edit-stage="${stage}"
+    data-village-record-id="${esc(r.id)}" aria-label="เปิด AS-0${stage} ${esc(r.code||r.form_no||r.id)}">${stage===3?'เปิด':'แก้ไข'} AS-0${stage}</button></td></tr>`;
+ }).join('')||'<tr><td colspan="7">ไม่มีรายการในปีงบประมาณที่เลือก</td></tr>';
  return `<div class="modal-dialog modal-lg dashboard-village-dialog" role="dialog" aria-modal="true" aria-labelledby="dashboard-village-title">
   <div class="modal-header"><h3 id="dashboard-village-title">รายชื่อ ต.${esc(dashboardGroupLabel(tambon))} หมู่ ${esc(dashboardGroupLabel(moo))} — ปีงบประมาณ ${state.fiscalYear}</h3><button type="button" class="btn-close" data-village-close aria-label="ปิดรายชื่อหมู่บ้าน">×</button></div>
-  <div class="modal-body"><p class="data-note">AS-01 ${counts[0]} ราย · AS-02 ${counts[1]} ราย แสดงแยกตามแบบฟอร์ม ไม่บวกเป็นจำนวนคนใหม่<br>หาก รพ.สต. ยังไม่ระบุ ให้กด “แก้ไข” ของรายการนั้น เลือกช่อง “รพ.สต. ที่รับผิดชอบ” ให้ตรงกับข้อมูลจริง แล้วบันทึก</p>
-  <div class="table-responsive"><table class="data-table compact-table dashboard-village-list"><thead><tr><th>แบบฟอร์ม</th><th>รหัสรายการ</th><th>วันที่</th><th>ชื่อ–นามสกุล</th><th>รพ.สต. ที่รับผิดชอบ</th><th>ความเสี่ยง</th><th>จัดการ</th></tr></thead><tbody>${rows.map(({stage,record:r})=>`<tr><td>AS-0${stage}</td><td>${esc(r.code||r.form_no||r.id)}</td><td>${esc((stage===1?r.survey_date:r.interview_date)||'ไม่ระบุ')}</td><td>${esc(r.full_name||'ไม่ระบุ')}</td><td>${esc(historyValuePresent(r.health_center)?r.health_center:'ยังไม่ระบุ — กรุณาแก้ไข')}</td><td><span${r.risk_level==='มาก'?' class="dashboard-risk-high"':r.risk_level==='ปานกลาง'?' class="dashboard-risk-medium"':''}>${esc(r.risk_level||'ไม่ระบุ')}</span></td><td><button type="button" class="btn btn-sm btn-primary" data-village-edit-stage="${stage}" data-village-record-id="${esc(r.id)}" aria-label="แก้ไข AS-0${stage} ${esc(r.code||r.form_no||r.id)}">แก้ไข AS-0${stage}</button></td></tr>`).join('')||'<tr><td colspan="7">ไม่มีรายการในปีงบประมาณที่เลือก</td></tr>'}</tbody></table></div></div>
+  <div class="modal-body"><p class="data-note">AS-01 ${counts[0]} ราย · AS-02 ${counts[1]} ราย · AS-03 ${investigationText} แสดงแยกตามแบบฟอร์ม ไม่บวกเป็นจำนวนคนใหม่<br>หาก รพ.สต. ของ AS-01 หรือ AS-02 ยังไม่ระบุ ให้กด “แก้ไข” ของรายการนั้น เลือกช่อง “รพ.สต. ที่รับผิดชอบ” ให้ตรงกับข้อมูลจริง แล้วบันทึก</p>
+  <div class="table-responsive"><table class="data-table compact-table dashboard-village-list"><thead><tr><th>แบบฟอร์ม</th><th>รหัสรายการ</th><th>วันที่</th><th>ชื่อ–นามสกุล</th><th>รพ.สต. ที่รับผิดชอบ</th><th>ความเสี่ยง</th><th>จัดการ</th></tr></thead><tbody>${body}</tbody></table></div></div>
   <div class="modal-footer"><button type="button" class="btn btn-outline" data-village-close>ปิดรายชื่อ</button></div></div>`;
 }
 function openDashboardVillage(tambon,moo) {
@@ -2447,12 +2525,18 @@ function closeDashboardVillage() {
 }
 function editDashboardVillageRecord(stage,id) {
  if(!state.currentUser||!state.cloudToken||!state.dataLoaded)return false;
- if(stage!==1&&stage!==2)return false;
+ if(![1,2,3].includes(stage))return false;
  const s=state.dashboardVillageSelection;if(!s)return false;
  // Revalidate against this village and year before opening an existing person's form.
  if(!dashboardVillageRecords(s.tambon,s.moo).some(item=>item.stage===stage&&String(item.record.id)===String(id)))return false;
  closeDashboardVillage();
- if(stage===1)openRespondentModal(id);else openEnvAs02Modal(id);
+ if(stage===1)openRespondentModal(id);
+ else if(stage===2)openEnvAs02Modal(id);
+ else {
+  switchTab('tab-screening');
+  switchScreeningSubTab('as03');
+  window.as03OpenById?.(id);
+ }
  return true;
 }
 function bindDashboardVillageLinks() {
@@ -2495,7 +2579,44 @@ function dashboardRiskSummary(rows,stage) {
  return {body,foot,other};
 }
 
+function renderDashboardExposureBreakdowns(investigations) {
+ const a=yearRows(state.respondents),b=yearRows(state.envAs02,2),c=investigations.rows;
+ const area=r=>dashboardGroupLabel(r.tambon),hcOf=r=>dashboardGroupLabel(r.health_center);
+ const all=[...a,...b,...c];
+ const areas=[...new Set(['ท่าตอน','แม่นาวาง',...all.map(area)])];
+ const rowsBy=(key, value)=>[a.filter(r=>key(r)===value),b.filter(r=>key(r)===value),c.filter(r=>key(r)===value)];
+ const counts=(aa,bb,cc)=>dashboardStageCountCells(aa,bb)+dashboardInvestigationCell(investigations,cc);
+ setHtml('dash-resp-by-tambon-body',areas.map(t=>`<tr><td>${esc(t)}</td>${counts(...rowsBy(area,t))}</tr>`).join(''));
+ setHtml('dash-resp-by-tambon-foot',dashboardTotalRow(a,b,investigations,1));
+ const healthCenters=[...new Set(all.map(hcOf))];
+ setHtml('dash-resp-by-hc-body',healthCenters.map(h=>{
+  const [aa,bb,cc]=rowsBy(hcOf,h);
+  const centerAreas=[...new Set([...aa,...bb,...cc].map(area))].join(', ');
+  return `<tr><td>${esc(h)}</td><td>${esc(centerAreas)}</td>${counts(aa,bb,cc)}</tr>`;
+ }).join('')||'<tr><td colspan="11">ไม่มีข้อมูลในปีงบประมาณที่เลือก</td></tr>');
+ setHtml('dash-resp-by-hc-foot',dashboardTotalRow(a,b,investigations,2));
+ const villageKey=r=>JSON.stringify([area(r),dashboardGroupLabel(dashboardMooKey(r.moo))]);
+ const keys=[...new Set(all.map(villageKey))].sort((x,y)=>x.localeCompare(y,'th',{numeric:true}));
+ setHtml('dash-resp-by-moo-body',keys.map(k=>{
+  const [aa,bb,cc]=rowsBy(villageKey,k),[t,m]=JSON.parse(k);
+  const known=aa.filter(r=>historyValuePresent(r.exposure_years));
+  const center=[...new Set([...aa,...bb,...cc].map(hcOf))].join(', ');
+  return `<tr class="dashboard-village-row" tabindex="0" data-village-tambon="${esc(t)}" data-village-moo="${esc(m)}"
+   aria-label="ดูรายชื่อ ต.${esc(t)} หมู่ ${esc(m)}"><td>${esc(t)}<br><button type="button" class="btn btn-sm btn-outline dashboard-village-open"
+   data-village-open aria-label="ดูรายชื่อ ต.${esc(t)} หมู่ ${esc(m)}">ดูรายชื่อ</button></td><td>${esc(m)}</td><td>${esc(center)}</td>
+   ${counts(aa,bb,cc)}<td>${known.length?'ระบุ '+known.length+'/'+aa.length+' ราย':'ยังไม่มีข้อมูล'}</td></tr>`;
+ }).join('')||'<tr><td colspan="13">ไม่มีข้อมูลในปีงบประมาณที่เลือก</td></tr>');
+ setHtml('dash-resp-by-moo-foot',dashboardTotalRow(a,b,investigations,3,true));
+ const villageModal=document.getElementById('dashboard-village-modal');
+ if(villageModal?.style.display==='flex'&&state.dashboardVillageSelection){
+  const {tambon,moo}=state.dashboardVillageSelection;
+  villageModal.innerHTML=dashboardVillageDialogMarkup(tambon,moo,investigations);
+ }
+}
+
 function renderExecutiveDashboard() {
+ renderDashboardAS03Updates();
+ renderDashboardFollowups();
  const wells=state.wells,a=yearRows(state.respondents),b=yearRows(state.envAs02,2);
  setHtml('chart-well-types',bars(['บ่อน้ำตื้น','บ่อบาดาล','ประปาภูเขา'].map(k=>[k,wells.filter(x=>x.well_type===k).length]),wells.length));
  setHtml('chart-well-distance',bars(['ไม่เกิน 100 เมตร','101 - 200 เมตร','201 - 300 เมตร','มากกว่า 300 เมตร','ไม่ระบุ'].map(k=>[k,wells.filter(x=>x.distance_band===k).length]),wells.length));
@@ -2506,20 +2627,6 @@ function renderExecutiveDashboard() {
  setHtml('dash-risk-matrix-tab1-body',summaryA.body);setHtml('dash-risk-matrix-tab1-foot',summaryA.foot);
  setHtml('dash-pivot-tab2-body',summaryB.body);setHtml('dash-pivot-tab2-foot',summaryB.foot);
  for(const [stage,result] of [[1,summaryA],[2,summaryB]]){const note=document.getElementById('dashboard-summary-area-note-'+stage);if(note){note.hidden=!result.other;note.textContent=`ยอดรวมมีรายการพื้นที่อื่นหรือยังไม่ระบุตำบล ${result.other} ราย`;}}
- const area=r=>dashboardGroupLabel(r.tambon),hcOf=r=>dashboardGroupLabel(r.health_center);
- const areas=['ท่าตอน','แม่นาวาง',...[...new Set([...a,...b].map(area))].filter(t=>!['ท่าตอน','แม่นาวาง'].includes(t))];
- setHtml('dash-resp-by-tambon-body',areas.map(t=>{const aa=a.filter(r=>area(r)===t),bb=b.filter(r=>area(r)===t);return `<tr><td>${esc(t)}</td>${dashboardStageCountCells(aa,bb)}</tr>`;}).join(''));
- setHtml('dash-resp-by-tambon-foot',dashboardTotalRow(a,b,1));
- const healthCenters=[...new Set([...a,...b].map(hcOf))];
- setHtml('dash-resp-by-hc-body',healthCenters.map(h=>{const aa=a.filter(r=>hcOf(r)===h),bb=b.filter(r=>hcOf(r)===h);return `<tr><td>${esc(h)}</td><td>${esc([...new Set([...aa,...bb].map(area))].join(', '))}</td>${dashboardStageCountCells(aa,bb)}</tr>`;}).join('')||'<tr><td colspan="10">ไม่มีข้อมูลในปีงบประมาณที่เลือก</td></tr>');
- setHtml('dash-resp-by-hc-foot',dashboardTotalRow(a,b,2));
- const villageKey=r=>JSON.stringify([area(r),dashboardGroupLabel(r.moo)]);
- const keys=[...new Set([...a,...b].map(villageKey))].sort((x,y)=>x.localeCompare(y,'th',{numeric:true}));
- setHtml('dash-resp-by-moo-body',keys.map(k=>{const aa=a.filter(r=>villageKey(r)===k),bb=b.filter(r=>villageKey(r)===k);const [t,m]=JSON.parse(k);const known=aa.filter(r=>historyValuePresent(r.exposure_years));const hc=[...new Set([...aa,...bb].map(hcOf))].join(', ')||'ไม่ระบุ';return `<tr class="dashboard-village-row" tabindex="0" data-village-tambon="${esc(t)}" data-village-moo="${esc(m)}" aria-label="ดูรายชื่อ ต.${esc(t)} หมู่ ${esc(m)}"><td>${esc(t)}<br><button type="button" class="btn btn-sm btn-outline dashboard-village-open" data-village-open aria-label="ดูรายชื่อ ต.${esc(t)} หมู่ ${esc(m)}">ดูรายชื่อ</button></td><td>${esc(m)}</td><td>${esc(hc)}</td>${dashboardStageCountCells(aa,bb)}<td>${known.length?'ระบุ '+known.length+'/'+aa.length+' ราย':'ยังไม่มีข้อมูล'}</td></tr>`;}).join('')||'<tr><td colspan="12">ไม่มีข้อมูลในปีงบประมาณที่เลือก</td></tr>');
- setHtml('dash-resp-by-moo-foot',dashboardTotalRow(a,b,3,true));
- const villageModal=document.getElementById('dashboard-village-modal');
- if(villageModal?.style.display==='flex'&&state.dashboardVillageSelection){const v=state.dashboardVillageSelection;villageModal.innerHTML=dashboardVillageDialogMarkup(v.tambon,v.moo);}
-
  const unknown=rows=>rows.filter(r=>!['ต่ำ','ปานกลาง','มาก'].includes(r.risk_level)).length;
  const unknownA=unknown(a),unknownB=unknown(b),note=document.getElementById('dashboard-risk-missing-note');
  if(note){note.hidden=!unknownA&&!unknownB;note.textContent=`รายการที่ยังไม่ระบุระดับความเสี่ยง: AS-01 ${unknownA} ราย, AS-02 ${unknownB} ราย (นับรวมในคอลัมน์รวมแล้ว)`;}
@@ -2536,7 +2643,7 @@ function renderScreeningDashboardAndTables() {
  setHtml('scr-chart-as01-risk',riskBars(a));
  setHtml('scr-chart-as01-questions','<p class="data-note">ข้อมูลสรุปเดิมไม่มีคำตอบรายข้อ สามารถเพิ่มรายละเอียดในแบบฟอร์มได้</p>');
  setHtml('scr-chart-as02-summary',riskBars(b));
- setHtml('scr-chart-2q-summary','<p class="data-note">แสดงผล 2Q ที่บันทึกในทะเบียนของปีงบประมาณที่เลือก</p>');
+ setHtml('scr-chart-2q-summary',`<p class="data-note">แยกรายการตามทะเบียนและปีงบประมาณที่เลือก บุคคลเดียวกันอาจอยู่ทั้งสองทะเบียน</p><p>AS-01: <button type="button" class="btn btn-sm btn-outline" onclick="show2QPlusRisk('DEP','AS01')">2Q เป็นบวก (${a.filter(is2QPositive).length})</button> <button type="button" class="btn btn-sm btn-outline" onclick="show2QPlusRisk('LIFE','AS01')">ตอบมีข้อไม่อยากมีชีวิต (${a.filter(r=>r.q2plus_life==='ใช่').length})</button></p><p>AS-02: <button type="button" class="btn btn-sm btn-outline" onclick="show2QPlusRisk('DEP','AS02')">2Q เป็นบวก (${b.filter(is2QPositive).length})</button> <button type="button" class="btn btn-sm btn-outline" onclick="show2QPlusRisk('LIFE','AS02')">ตอบมีข้อไม่อยากมีชีวิต (${b.filter(r=>r.q2plus_life==='ใช่').length})</button></p>`);
  renderScreeningAs01Table();renderScreeningAs02Table();renderScreening2QTable();
 }
 function sourceStageRows(mode) {
@@ -2616,16 +2723,26 @@ function renderScreeningAs01Table() {
  const mode=document.getElementById('scr-as01-tab')?.value||'ALL',risk=document.getElementById('scr-as01-risk')?.value||'ALL';
  const stage=['TARGET_90','TARGET_130'].includes(mode)?2:1;
  const rows=sourceSearch(sourceStageRows(mode),document.getElementById('scr-as01-search')?.value||'').filter(r=>risk==='ALL'||r.risk_level===risk);
- setHtml('scr-as01-tbody',rows.map(r=>`<tr><td>${esc(r.code)}<br><small>${esc(r.source_tab)}</small></td><td>${esc(r.survey_date||'ไม่ระบุ')}</td><td>${esc(r.full_name)}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(r.house_no||'')} ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(r.health_center||'ไม่ระบุ')}</td><td>${esc(historyValuePresent(r.exposure_years)?r.exposure_years:'ไม่ระบุ')}</td><td>${esc(r.risk_job_type||'ไม่ระบุ')}</td><td>${esc(r.diseases||'ไม่ระบุ')}</td><td>${r.total_score??'ไม่ระบุ'}</td><td>${esc(r.risk_level)}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="${stage===2?'openEnvAs02Modal':'openRespondentModal'}('${esc(r.id)}')">แก้ไข</button>${screeningDeleteButton(stage,r)}</div></td></tr>`).join('')||'<tr><td colspan="14">ไม่พบข้อมูล</td></tr>');
+ setHtml('scr-as01-tbody',rows.map(r=>`<tr><td>${esc(r.code)}<br><small>${esc(r.source_tab)}</small></td><td>${esc(r.survey_date||'ไม่ระบุ')}</td><td>${esc(r.full_name)}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(r.house_no||'')} ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(r.health_center||'ไม่ระบุ')}</td><td>${esc(historyValuePresent(r.exposure_years)?r.exposure_years:'ไม่ระบุ')}</td><td>${esc(r.risk_job_type||'ไม่ระบุ')}</td><td>${esc(r.diseases||'ไม่ระบุ')}</td><td>${esc(r.total_score??'ไม่ระบุ')}</td><td>${esc(r.risk_level)}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="${stage===2?'openEnvAs02Modal':'openRespondentModal'}(${htmlJsString(r.id)})">แก้ไข</button>${recordPrintButton(stage,r)}${screeningDeleteButton(stage,r)}</div></td></tr>`).join('')||'<tr><td colspan="14">ไม่พบข้อมูล</td></tr>');
 }
 function renderScreeningAs02Table() {
  const rows=sourceSearch(yearRows(state.envAs02,2),document.getElementById('scr-as02-search')?.value||'');
- setHtml('scr-as02-tbody',rows.map(r=>`<tr><td>${esc(r.code||r.form_no||r.id)}</td><td>${esc(r.interview_date||'ไม่ระบุ')}</td><td>${esc(r.full_name)}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(valueOrBlank(r.weight_kg)===''?'ไม่ระบุ':r.weight_kg)}</td><td>${esc(valueOrBlank(r.height_cm)===''?'ไม่ระบุ':r.height_cm)}</td><td>${esc(r.phone||'ไม่ระบุ')}</td><td>ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(historyValuePresent(r.exposure_years)?r.exposure_years:'ไม่ระบุ')}</td><td>${esc([r.herb_usage,r.smoking_status,r.alcohol_status].filter(Boolean).join(' / ')||'ไม่ระบุ')}</td><td>${esc(r.seafood_3days||'ไม่ระบุ')}</td><td>${esc(formatWaterSources(r,'drink')||'ไม่ระบุ')}</td><td>${esc(formatWaterSources(r,'use')||'ไม่ระบุ')}</td><td>คะแนน ${r.total_score??'ไม่ระบุ'} (${esc(r.risk_level||'ไม่ระบุ')})${r.respondent_id?'<br>เชื่อมกับ AS-01 แล้ว':''}</td><td>${r.history_complete?'บันทึกประวัติเพิ่มแล้ว':'มีรายชื่อ; รายละเอียดประวัติยังไม่บันทึก'}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="openEnvAs02Modal('${esc(r.id)}')">แก้ไข/เชื่อมรายชื่อ</button>${screeningDeleteButton(2,r)}</div></td></tr>`).join('')||'<tr><td colspan="17">ไม่พบข้อมูล</td></tr>');
+ setHtml('scr-as02-tbody',rows.map(r=>`<tr><td>${esc(r.code||r.form_no||r.id)}</td><td>${esc(r.interview_date||'ไม่ระบุ')}</td><td>${esc(r.full_name)}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(valueOrBlank(r.weight_kg)===''?'ไม่ระบุ':r.weight_kg)}</td><td>${esc(valueOrBlank(r.height_cm)===''?'ไม่ระบุ':r.height_cm)}</td><td>${esc(r.phone||'ไม่ระบุ')}</td><td>ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(historyValuePresent(r.exposure_years)?r.exposure_years:'ไม่ระบุ')}</td><td>${esc([r.herb_usage,r.smoking_status,r.alcohol_status].filter(Boolean).join(' / ')||'ไม่ระบุ')}</td><td>${esc(r.seafood_3days||'ไม่ระบุ')}</td><td>${esc(formatWaterSources(r,'drink')||'ไม่ระบุ')}</td><td>${esc(formatWaterSources(r,'use')||'ไม่ระบุ')}</td><td>คะแนน ${esc(r.total_score??'ไม่ระบุ')} (${esc(r.risk_level||'ไม่ระบุ')})${r.respondent_id?'<br>เชื่อมกับ AS-01 แล้ว':''}</td><td>${r.history_complete?'บันทึกประวัติเพิ่มแล้ว':'มีรายชื่อ; รายละเอียดประวัติยังไม่บันทึก'}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="openEnvAs02Modal(${htmlJsString(r.id)})">แก้ไข/เชื่อมรายชื่อ</button>${recordPrintButton(2,r)}${screeningDeleteButton(2,r)}</div></td></tr>`).join('')||'<tr><td colspan="17">ไม่พบข้อมูล</td></tr>');
+}
+function is2QPositive(r){const status=String(r.status_2q||'');return r.q2_1==='ใช่'||r.q2_2==='ใช่'||/Positive|2Q\+/.test(status)||status.startsWith('เสี่ยงภาวะซึมเศร้า');}
+function show2QPlusRisk(type,stage){
+ const source=stage==='AS02'?2:1;
+ const life=type==='LIFE';
+ const rows=yearRows(source===2?state.envAs02:state.respondents,source)
+  .filter(record=>life?record.q2plus_life==='ใช่':is2QPositive(record))
+  .map(record=>({record,stage:source,tambon:canonicalTambon(record.tambon,record.moo)}));
+ show2QRiskList(rows,life?'life':'depression',`ทะเบียน Env-As-0${source}`);
 }
 function renderScreening2QTable() {
  const mode=document.getElementById('scr-2q-tab')?.value||'ALL',status=document.getElementById('scr-2q-status')?.value||'ALL',q=document.getElementById('scr-2q-search')?.value||'';
- const rows=sourceSearch(sourceStageRows(mode),q).filter(r=>status==='ALL'||r.status_2q===status||status==='POSITIVE'&&String(r.status_2q).includes('Positive')||status==='NEGATIVE'&&String(r.status_2q).includes('ปกติ')||status==='WAIT'&&r.status_2q==='ยังไม่คัดกรอง');
- setHtml('scr-2q-tbody',rows.map(r=>`<tr><td>${esc(r.code)}<br>${esc(r.source_tab)}</td><td>${esc(r.full_name)}</td><td>${esc(r.age??'ไม่ระบุ')} / ${esc(r.gender||'ไม่ระบุ')}</td><td>ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(r.risk_level)}</td><td>${esc(r.q2_1||'ยังไม่บันทึก')}</td><td>${esc(r.q2_2||'ยังไม่บันทึก')}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td>${esc(r.date_2q||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-primary" onclick="${mode==='TARGET_90'?'open2QModalForAs02':'open2QModal'}('${esc(r.id)}')">บันทึก 2Q</button></td></tr>`).join('')||'<tr><td colspan="10">ไม่พบข้อมูล</td></tr>');
+ const stage=mode==='TARGET_90'||mode==='TARGET_130'?2:1;
+ const rows=sourceSearch(sourceStageRows(mode),q).filter(r=>status==='ALL'||r.status_2q===status||status==='POSITIVE'&&is2QPositive(r)||status==='PLUS_LIFE'&&r.q2plus_life==='ใช่'||status==='NEGATIVE'&&String(r.status_2q).includes('ปกติ')||status==='WAIT'&&(!r.status_2q||r.status_2q==='ยังไม่คัดกรอง'));
+ setHtml('scr-2q-tbody',rows.map(r=>`<tr><td>${esc(r.code||r.form_no||r.id)}<br>${esc(r.source_tab)}</td><td>${esc(r.full_name)}</td><td>${esc(r.age??'ไม่ระบุ')} / ${esc(r.gender||'ไม่ระบุ')}</td><td>ม.${esc(r.moo)} ต.${esc(r.tambon)}</td><td>${esc(r.risk_level)}</td><td>${esc(r.q2_1||'ยังไม่บันทึก')}</td><td>${esc(r.q2_2||'ยังไม่บันทึก')}</td><td>${esc(r.q2plus_life||'ยังไม่บันทึก')}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td>${esc(r.date_2q||'ไม่ระบุ')}</td><td><button class="btn btn-sm btn-primary" onclick="${stage===2?'open2QModalForAs02':'open2QModal'}(${htmlJsString(r.id)})">บันทึก 2Q+</button><div class="two-q-followup-buttons">${twoQFollowupButtons(stage,r)}</div></td></tr>`).join('')||'<tr><td colspan="11">ไม่พบข้อมูล</td></tr>');
 }
 function syncCoordinatesFromSelectedWell() {
  // A water-use link does not establish a person's residence coordinate. Keep explicit GPS unchanged.
@@ -2643,11 +2760,10 @@ function renderRespondentsTable() {
  const rows=sourceSearch(sourceStageRows(mode),document.getElementById('resp-search')?.value||'').filter(r=>{
   const t=document.getElementById('resp-filter-tambon')?.value||'ALL',risk=document.getElementById('resp-filter-risk')?.value||'ALL',well=document.getElementById('resp-filter-well')?.value||'ALL',hc=document.getElementById('resp-filter-hc')?.value||'ALL';return (t==='ALL'||r.tambon===t)&&(risk==='ALL'||r.risk_level===risk||risk==='ปานกลาง-มาก'&&['ปานกลาง','มาก'].includes(r.risk_level))&&(well==='ALL'||r.well_id===well)&&(hc==='ALL'||r.health_center===hc);
  });
- setHtml('respondents-table-body',rows.map(r=>`<tr><td>${r.seq}</td><td>${esc(r.code)}</td><td>${esc(r.full_name)}</td><td class="registry-cid">${esc(r.cid||'ไม่ระบุ')}${historyValuePresent(r.cid)?'<br><button class="btn btn-sm btn-outline" onclick="copyRespondentCid(\''+esc(r.id)+'\')">คัดลอกเลขบัตร</button>':''}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(formatBasicAddress(r))}</td><td title="${r.basic_profile_source?.health_center?'อ้างอิงตารางพื้นที่รับผิดชอบตามหมู่และตำบล':''}">${esc(r.health_center||'ไม่ระบุ')}</td><td>${esc(r.well_id||'ยังไม่เชื่อมบ่อ')}</td><td>${r.total_score??'ไม่ระบุ'}</td><td>${esc(r.risk_level)}</td><td>${esc(r.source_tab)}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="${stage===2?'openEnvAs02Modal':'openRespondentModal'}('${esc(r.id)}')">แก้ไข</button>${screeningDeleteButton(stage,r)}</div></td></tr>`).join('')||'<tr><td colspan="14">ไม่พบข้อมูล</td></tr>');
+ setHtml('respondents-table-body',rows.map(r=>`<tr><td>${esc(r.seq)}</td><td>${esc(r.code)}</td><td>${esc(r.full_name)}</td><td class="registry-cid">${esc(r.cid||'ไม่ระบุ')}${historyValuePresent(r.cid)?'<br><button class="btn btn-sm btn-outline" onclick="copyRespondentCid('+htmlJsString(r.id)+')">คัดลอกเลขบัตร</button>':''}</td><td>${esc(valueOrBlank(r.age)===''?'ไม่ระบุ':r.age)}</td><td>${esc(r.gender||'ไม่ระบุ')}</td><td>${esc(formatBasicAddress(r))}</td><td title="${r.basic_profile_source?.health_center?'อ้างอิงตารางพื้นที่รับผิดชอบตามหมู่และตำบล':''}">${esc(r.health_center||'ไม่ระบุ')}</td><td>${esc(r.well_id||'ยังไม่เชื่อมบ่อ')}</td><td>${esc(r.total_score??'ไม่ระบุ')}</td><td>${esc(r.risk_level)}</td><td>${esc(r.source_tab)}</td><td>${esc(r.status_2q||'ยังไม่คัดกรอง')}</td><td><div class="screening-row-actions"><button class="btn btn-sm btn-primary" onclick="${stage===2?'openEnvAs02Modal':'openRespondentModal'}(${htmlJsString(r.id)})">แก้ไข</button>${recordPrintButton(stage,r)}${screeningDeleteButton(stage,r)}</div></td></tr>`).join('')||'<tr><td colspan="14">ไม่พบข้อมูล</td></tr>');
 }
 function renderPivotSummary() {
- const a=yearRows(state.respondents),b=yearRows(state.envAs02,2);
- setHtml('pivot-summary-body',[[`ประเมินแม่อาย ${state.fiscalYear} (AS-01)`,a],[`เก็บแม่อาย ${state.fiscalYear} (AS-02)`,b]].map(([name,rows])=>`<tr><td>${esc(name)}</td><td>${rows.filter(x=>x.tambon==='ท่าตอน').length}</td><td>${rows.filter(x=>x.tambon==='แม่นาวาง').length}</td><td>${rows.length}</td></tr>`).join(''));
+ const a=yearRows(state.respondents);
  const groups=new Map();for(const r of a){const key=r.tambon+'|'+r.moo;const group=groups.get(key)||{tambon:r.tambon,moo:r.moo,count:0};group.count++;groups.set(key,group);}
  const rows=[...groups.values()].sort((x,y)=>String(x.tambon).localeCompare(String(y.tambon),'th')||Number(x.moo)-Number(y.moo));
  setHtml('village-screening-summary-body',rows.map(r=>`<tr><td>${esc(r.tambon)}</td><td>${esc(r.moo)}</td><td>${r.count}</td></tr>`).join('')+`<tr><th colspan="2">รวมประเมินแม่อาย ${state.fiscalYear}</th><th>${a.length}</th></tr>`);
@@ -2655,7 +2771,7 @@ function renderPivotSummary() {
 function showSourceEditor(id,stage) {
  const rows=stage===2?state.envAs02:state.respondents,r=rows.find(x=>x.id===id);if(!r)return;
  let modal=document.getElementById('source-record-modal');if(!modal){modal=document.createElement('div');modal.id='source-record-modal';modal.className='modal-backdrop';document.body.appendChild(modal);}
- modal.style.display='flex';modal.innerHTML=`<div class="modal-dialog"><div class="modal-header"><h3>แก้ไขทะเบียนขั้น ${stage}: ${esc(r.code)}</h3><button type="button" class="btn-close" onclick="document.getElementById('source-record-modal').style.display='none'">×</button></div><form onsubmit="saveSourceEditor(event,'${esc(id)}',${stage})"><div class="modal-body"><p class="data-note">ค่าตามชีท ${esc(r.source_tab)} แถว ${r.source?.row||'-'}; ชื่อซ้ำข้ามขั้นตอนเป็นการติดตาม ไม่ลบรายการอัตโนมัติ</p><div class="form-group"><label>ชื่อ–นามสกุล</label><input id="source-edit-name" required value="${esc(r.full_name)}"></div><div class="form-grid-2"><div class="form-group"><label>หมู่</label><input id="source-edit-moo" type="number" value="${esc(r.moo)}"></div><div class="form-group"><label>ตำบล</label><input id="source-edit-tambon" value="${esc(r.tambon)}"></div><div class="form-group"><label>คะแนนรวมตามต้นฉบับ</label><input id="source-edit-score" type="number" step="any" value="${esc(r.total_score)}"></div><div class="form-group"><label>ระดับความเสี่ยงตามต้นฉบับ</label><select id="source-edit-risk">${['ต่ำ','ปานกลาง','มาก','ไม่ระบุ'].map(v=>`<option ${v===r.risk_level?'selected':''}>${v}</option>`).join('')}</select></div></div>${stage===2?`<div class="form-group"><label>ยืนยันการเชื่อมกับผลคัดกรองขั้นแรก (ตรวจบุคคลก่อนเลือก)</label><select id="source-edit-link"><option value="">ยังไม่ยืนยันการจับคู่</option>${state.respondents.map(a=>`<option value="${esc(a.id)}" ${r.respondent_id===a.id?'selected':''}>${esc(a.code+' '+a.full_name+' ม.'+a.moo+' ต.'+a.tambon)}${r.candidate_respondent_ids?.includes(a.id)?' — ชื่อ/พื้นที่ตรงกัน':''}</option>`).join('')}</select></div><p>คะแนนของสองขั้นตอนเก็บแยกกัน ไม่เขียนทับกัน</p>`:''}</div><div class="modal-footer"><button class="btn btn-primary" type="submit">บันทึก</button>${stage===2?`<button class="btn btn-outline" type="button" onclick="document.getElementById('source-record-modal').style.display='none';openDetailedEnvAs02('${esc(id)}')">เพิ่ม/แก้รายละเอียดซักประวัติ</button>`:''}</div></form></div>`;
+ modal.style.display='flex';modal.innerHTML=`<div class="modal-dialog"><div class="modal-header"><h3>แก้ไขทะเบียนขั้น ${stage}: ${esc(r.code)}</h3><button type="button" class="btn-close" onclick="document.getElementById('source-record-modal').style.display='none'">×</button></div><form onsubmit="saveSourceEditor(event,${htmlJsString(id)},${stage})"><div class="modal-body"><p class="data-note">ค่าตามชีท ${esc(r.source_tab)} แถว ${esc(r.source?.row||'-')}; ชื่อซ้ำข้ามขั้นตอนเป็นการติดตาม ไม่ลบรายการอัตโนมัติ</p><div class="form-group"><label>ชื่อ–นามสกุล</label><input id="source-edit-name" required value="${esc(r.full_name)}"></div><div class="form-grid-2"><div class="form-group"><label>หมู่</label><input id="source-edit-moo" type="number" value="${esc(r.moo)}"></div><div class="form-group"><label>ตำบล</label><input id="source-edit-tambon" value="${esc(r.tambon)}"></div><div class="form-group"><label>คะแนนรวมตามต้นฉบับ</label><input id="source-edit-score" type="number" step="any" value="${esc(r.total_score)}"></div><div class="form-group"><label>ระดับความเสี่ยงตามต้นฉบับ</label><select id="source-edit-risk">${['ต่ำ','ปานกลาง','มาก','ไม่ระบุ'].map(v=>`<option ${v===r.risk_level?'selected':''}>${v}</option>`).join('')}</select></div></div>${stage===2?`<div class="form-group"><label>ยืนยันการเชื่อมกับผลคัดกรองขั้นแรก (ตรวจบุคคลก่อนเลือก)</label><select id="source-edit-link"><option value="">ยังไม่ยืนยันการจับคู่</option>${state.respondents.map(a=>`<option value="${esc(a.id)}" ${r.respondent_id===a.id?'selected':''}>${esc(a.code+' '+a.full_name+' ม.'+a.moo+' ต.'+a.tambon)}${r.candidate_respondent_ids?.includes(a.id)?' — ชื่อ/พื้นที่ตรงกัน':''}</option>`).join('')}</select></div><p>คะแนนของสองขั้นตอนเก็บแยกกัน ไม่เขียนทับกัน</p>`:''}</div><div class="modal-footer"><button class="btn btn-primary" type="submit">บันทึก</button>${stage===2?`<button class="btn btn-outline" type="button" onclick="document.getElementById('source-record-modal').style.display='none';openDetailedEnvAs02(${htmlJsString(id)})">เพิ่ม/แก้รายละเอียดซักประวัติ</button>`:''}</div></form></div>`;
 }
 function saveSourceEditor(e,id,stage) {
  e.preventDefault();const rows=stage===2?state.envAs02:state.respondents,r=rows.find(x=>x.id===id);if(!r)return;
@@ -2743,7 +2859,7 @@ function renderWaterLabTable() {
  setHtml('waterlab-table-body',rows.map(r=>{
   const w=state.wells.find(w=>w.well_id===r.well_id),e=evaluateWaterLabRecord(r);
   const loc=waterLabArea(r),area=[historyValuePresent(loc.moo)?'ม.'+esc(loc.moo):'',loc.tambon?'ต.'+esc(loc.tambon):''].filter(Boolean).join(' ')||'ตามชื่อจุดเก็บต้นฉบับ';
-  return `<tr><td>${esc(r.sample_code)}${r.source_point_code?'<br><b>จุด '+esc(r.source_point_code)+'</b>':''}</td><td>${esc(formatSampleDate(r.sample_date))}${r.source_date?'<br><small>วันที่ส่งตรวจตามต้นฉบับ '+esc(r.source_date)+'</small>':''}</td><td>${recordFiscalYear(r,'water')||'ไม่ระบุ'}</td><td class="waterlab-point-name">${esc(r.point_name||w?.well_name||'ไม่ระบุ')}<br><b>${esc(r.well_id||'ยังไม่เชื่อมทะเบียน')}</b></td><td>${area}</td>${WATER_LAB_PARAMS.map(p=>renderWaterLabParamCell(r,p)).join('')}<td>${e.testedCount} รายการ<br><small>${esc(r.source?.sheet||'บันทึกเพิ่มเติม')} แถว ${r.source?.row||'-'}</small></td><td class="${e.failedNames.length?'lab-result-abnormal':''}">${esc(e.overallStatus)}<br><small>Not Detected คงตามใบผลตรวจ</small></td><td><button class="btn btn-sm btn-primary" onclick="openWaterLabModal('${esc(r.id)}')">แก้ไข</button> <button class="btn btn-sm btn-danger" onclick="deleteWaterLab('${esc(r.id)}')">ลบ</button></td></tr>`;
+  return `<tr><td>${esc(r.sample_code)}${r.source_point_code?'<br><b>จุด '+esc(r.source_point_code)+'</b>':''}</td><td>${esc(formatSampleDate(r.sample_date))}${r.source_date?'<br><small>วันที่ส่งตรวจตามต้นฉบับ '+esc(r.source_date)+'</small>':''}</td><td>${recordFiscalYear(r,'water')||'ไม่ระบุ'}</td><td class="waterlab-point-name">${esc(r.point_name||w?.well_name||'ไม่ระบุ')}<br><b>${esc(r.well_id||'ยังไม่เชื่อมทะเบียน')}</b></td><td>${area}</td>${WATER_LAB_PARAMS.map(p=>renderWaterLabParamCell(r,p)).join('')}<td>${e.testedCount} รายการ<br><small>${esc(r.source?.sheet||'บันทึกเพิ่มเติม')} แถว ${esc(r.source?.row||'-')}</small></td><td class="${e.failedNames.length?'lab-result-abnormal':''}">${esc(e.overallStatus)}<br><small>Not Detected คงตามใบผลตรวจ</small></td><td><button class="btn btn-sm btn-primary" onclick="openWaterLabModal(${htmlJsString(r.id)})">แก้ไข</button> <button class="btn btn-sm btn-danger" onclick="deleteWaterLab(${htmlJsString(r.id)})">ลบ</button></td></tr>`;
  }).join('')||`<tr><td colspan="${WATER_LAB_PARAMS.length+8}">ไม่พบข้อมูล</td></tr>`);
 }
 function csvFile(filename,headers,rows) {
@@ -2791,7 +2907,13 @@ async function cloudRequest(payload=null,action='capabilities'){
   const response=await fetch(url,options);if(!response.ok)throw Error('HTTP '+response.status);
   const data=await response.json();
   if(epoch!==state.sessionEpoch){const e=Error('ยกเลิกคำขอจากการเข้าสู่ระบบครั้งก่อน');e.code='STALE_SESSION';throw e;}
-  if(data.status!=='success'){const e=Error(data.message||'ส่วนกลางยังไม่ยืนยันการบันทึก');e.code=data.code;throw e;}
+  if(data.status!=='success'){
+   const isOldExtensionDeployment=data.code==='UNKNOWN_ACTION'&&payload?.action?.startsWith('extension');
+   const message=isOldExtensionDeployment
+    ? 'Apps Script ที่เว็บเชื่อมอยู่ยังไม่รองรับ Env-As-03 และแบบตรวจแพทย์ ให้ตรวจลิงก์ /exec และอัปเดต Deployment เป็นเวอร์ชันใหม่จากชุดนี้'
+    : data.message||'ส่วนกลางยังไม่ยืนยันการบันทึก';
+   const error=Error(message);error.code=data.code;throw error;
+  }
   return data;
  }finally{clearTimeout(timeout);state.activeCloudRequests.delete(controller);}
 }
@@ -2809,7 +2931,12 @@ async function probeCloudConnection(){
   return data;
  }catch(e){
   state.cloudCapabilities=null;state.connectionError=e.message;state.cloudVerified=false;
-  setText('login-connection-status','ส่วนกลางยังไม่พร้อม: '+e.message);logCloudMessage(e.message);return null;
+  setText('login-connection-status','ส่วนกลางยังไม่พร้อม: '+e.message);
+  if(!state.gasUrl){
+   const settings=document.querySelector('.login-connection-settings');
+   if(settings)settings.open=true;
+  }
+  logCloudMessage(e.message);return null;
  }
 }
 async function loginToCentral(username,password){
@@ -2838,6 +2965,7 @@ async function readCentralData(){
  // Built-in documents contain blank forms/manuals only, never person records.
  for(const builtin of INITIAL_KNOWLEDGE_DOCS){const doc=state.knowledgeDocs.find(d=>d.id===builtin.id);if(doc)Object.assign(doc,{file_url:builtin.file_url,author:builtin.author,is_builtin:true});else state.knowledgeDocs.push({...builtin});}
  state.dataLoaded=true;state.cloudVerified=true;saveLocalData();updateSyncBadge();
+ window.loadAs03Summary?.();
  logCloudMessage('อ่านข้อมูลล่าสุดจาก Google Sheets สำเร็จ');return true;
 }
 function expireCentralSession(error){
@@ -2968,7 +3096,7 @@ const REVIEW_COMMON_FIELDS = [
 ];
 const REVIEW_AS01_FIELDS = [['survey_date','วันที่ลงสำรวจ / ประเมิน','date'],['interviewer_name','ผู้ประเมิน'],['target_group','กลุ่มเป้าหมาย'],['cut_point','เกณฑ์คัดเลือก / หมายเหตุ'],['swim_duration','ระยะเวลาว่ายน้ำหรือสัมผัสน้ำ'],['swim_hours','ชั่วโมงสัมผัสน้ำ'],['symptom_flag','มีอาการ','yesno'],['symptoms','อาการ','textarea'],...Array.from({length:11},(_,i)=>['q'+(i+1),'คำตอบข้อ '+(i+1)+' (ไม่ระบุ / ไม่ใช่ / ใช่)','binary'])];
 const REVIEW_AS02_FIELDS = [['form_no','เลขที่แบบ Env-As-02'],['respondent_id','เชื่อมรายชื่อ Env-As-01 ที่ยืนยัน','respondent'],['interview_date','วันที่ซักประวัติ','date'],['interviewer_name','ผู้ซักประวัติ'],['interviewer_role','ตำแหน่งผู้ซักประวัติ'],['weight_kg','น้ำหนัก (กิโลกรัม)','number'],['height_cm','ส่วนสูง (เซนติเมตร)','number'],['hours_at_home','ชั่วโมงอยู่บ้านต่อวัน','number'],['work_out_district','ทำงานนอกอำเภอ','yesno'],['work_out_days','จำนวนวันที่ทำงานนอกอำเภอ','number'],['within_1km_river','บ้านอยู่ในรัศมี 1 กม.'],['herb_usage','การใช้สมุนไพร'],['herb_name','ชื่อสมุนไพร'],['herb_fda','ข้อมูลทะเบียนสมุนไพร'],['smoking_status','การสูบบุหรี่'],['smoking_type','ชนิดบุหรี่'],['smoking_per_day','จำนวนบุหรี่ต่อวัน'],['smoking_years','จำนวนปีที่สูบ'],['smoking_quit_years','จำนวนปีที่เลิก'],['alcohol_status','การดื่มสุรา'],['alcohol_other','รายละเอียดสุรา'],['seafood_freq','ความถี่กินอาหารทะเล'],['seafood_3days','อาหารทะเลใน 3 วันก่อนเก็บตัวอย่าง'],['drink_sources','แหล่งน้ำดื่ม','textarea'],['drink_years','ระยะเวลาใช้น้ำดื่ม'],['use_sources','แหล่งน้ำใช้','textarea'],['use_years','ระยะเวลาใช้น้ำอุปโภค'],['food_rice','แหล่งข้าว'],['food_veg','แหล่งผัก'],['food_fish','แหล่งปลา'],['food_snail','แหล่งหอย'],['home_grown_veg','ผักที่ปลูกเอง'],['home_grown_water','น้ำที่ใช้ปลูกผัก'],['eat_river_veg_weekly','กินผักริมน้ำเป็นประจำ'],['flood_5years','น้ำท่วมบ้านใน 5 ปี']];
-const REVIEW_2Q_FIELDS = [['q2_1','2Q ข้อ 1: หดหู่ เศร้า หรือท้อแท้','yesno'],['q2_2','2Q ข้อ 2: เบื่อ ไม่เพลิดเพลิน','yesno'],['date_2q','วันที่คัดกรอง 2Q','date'],['assessor_2q','ผู้ประเมิน 2Q'],['note_2q','หมายเหตุ 2Q','textarea']];
+const REVIEW_2Q_FIELDS = [['q2_1','2Q ข้อ 1: หดหู่ เศร้า หรือท้อแท้','yesno'],['q2_2','2Q ข้อ 2: เบื่อ ไม่เพลิดเพลิน','yesno'],['q2plus_life','2Q Plus: ใน 1 เดือนที่ผ่านมารวมถึงวันนี้ ท่านมีความรู้สึกทุกข์ใจจนไม่อยากมีชีวิตอยู่หรือไม่','yesno'],['date_2q','วันที่คัดกรอง 2Q','date'],['assessor_2q','ผู้ประเมิน 2Q'],['note_2q','หมายเหตุ 2Q','textarea']];
 function reviewFieldMarkup(field, record) {
  const [key,label,type='text']=field,value=record[key]??'';let input;
  let options=null;
@@ -2991,7 +3119,7 @@ function openReviewRecordEditor(stage,id=null,recordStage=1) {
  modal.style.display='flex';
  const stageArg=JSON.stringify(stage).replace(/"/g,'&quot;');
  const chooser=stage==='2q'?`<div class="form-group"><label>รายชื่อผู้รับการคัดกรอง</label><select id="review-2q-person" onchange="openReviewRecordEditor('2q',this.value,${recordStage})"><option value="">-- เลือกรายชื่อ --</option>${rows.map(r=>`<option value="${esc(r.id)}" ${r.id===id?'selected':''}>${esc(r.code+' '+r.full_name)}</option>`).join('')}</select></div>`:'';
- modal.innerHTML=`<div class="modal-dialog modal-lg"><div class="modal-header"><h3>${existing?'แก้ไข':'เพิ่ม'} ${stage==='2q'?'ผลคัดกรอง 2Q':stage===2?'แบบ Env-As-02':'แบบ Env-As-01'}</h3><button type="button" class="btn-close" onclick="closeReviewRecordEditor()">×</button></div><form id="review-record-form" onsubmit="saveReviewRecord(event,${stageArg},'${esc(id||'')}',${recordStage})"><div class="modal-body">${chooser}<p class="data-note">แก้ไขข้อมูลแบบฟอร์มได้ครบ ช่องที่ไม่มีข้อมูลให้เว้นว่าง คะแนนและระดับความเสี่ยงเดิมจะไม่ถูกคำนวณทับจากคำตอบที่ยังไม่ระบุ</p>${existing?.source?`<p>ต้นฉบับ: ${esc(existing.source.sheet||existing.source_tab)} แถว ${existing.source.row||'ไม่ระบุ'} (เก็บที่มาเดิมไว้)</p>`:''}<div class="form-grid-2">${fields.map(f=>reviewFieldMarkup(f,record)).join('')}</div></div><div class="modal-footer"><button class="btn btn-primary" type="submit">บันทึกข้อมูล</button><button class="btn btn-outline" type="button" onclick="closeReviewRecordEditor()">ยกเลิก</button>${existing?`<button class="btn btn-danger" type="button" onclick="deleteReviewRecord(${stageArg},'${esc(id)}',${recordStage})">${stage==='2q'?'ลบเฉพาะผล 2Q':'ลบรายการนี้'}</button>`:''}</div></form></div>`;
+ modal.innerHTML=`<div class="modal-dialog modal-lg"><div class="modal-header"><h3>${existing?'แก้ไข':'เพิ่ม'} ${stage==='2q'?'ผลคัดกรอง 2Q Plus':stage===2?'แบบ Env-As-02':'แบบ Env-As-01'}</h3><button type="button" class="btn-close" onclick="closeReviewRecordEditor()">×</button></div><form id="review-record-form" onsubmit="saveReviewRecord(event,${stageArg},${htmlJsString(id||'')},${recordStage})"><div class="modal-body">${chooser}<p class="data-note">แก้ไขข้อมูลแบบฟอร์มได้ครบ ช่องที่ไม่มีข้อมูลให้เว้นว่าง คะแนนและระดับความเสี่ยงเดิมจะไม่ถูกคำนวณทับจากคำตอบที่ยังไม่ระบุ</p>${existing?.source?`<p>ต้นฉบับ: ${esc(existing.source.sheet||existing.source_tab)} แถว ${existing.source.row||'ไม่ระบุ'} (เก็บที่มาเดิมไว้)</p>`:''}${stage==='2q'?'<p class="data-note">ใน 2 สัปดาห์ที่ผ่านมา ข้อ 1 หรือ 2 ตอบใช่ ให้ประเมิน 9Q ต่อ; ใน 1 เดือนที่ผ่านมา ข้อไม่อยากมีชีวิตตอบใช่ ให้ประเมิน 8Q ต่อ โดยพิจารณาแยกกัน ช่องที่ยังไม่ได้ตอบให้เว้นไว้</p>':''}<div class="form-grid-2">${fields.map(f=>reviewFieldMarkup(f,record)).join('')}</div></div><div class="modal-footer"><button class="btn btn-primary" type="submit">บันทึกข้อมูล</button><button class="btn btn-outline" type="button" onclick="closeReviewRecordEditor()">ยกเลิก</button>${existing?`<button class="btn btn-danger" type="button" onclick="deleteReviewRecord(${stageArg},${htmlJsString(id)},${recordStage})">${stage==='2q'?'ลบเฉพาะผล 2Q':'ลบรายการนี้'}</button>`:''}</div></form></div>`;
 }
 function closeReviewRecordEditor() {const modal=document.getElementById('review-record-modal');if(modal)modal.style.display='none';}
 function saveReviewRecord(e,stage,id,recordStage=1) {
@@ -3002,7 +3130,7 @@ function saveReviewRecord(e,stage,id,recordStage=1) {
  const result={...(current||{}),id:current?.id||`MANUAL-${stage}-${Date.now()}`,recorded_at:current?.recorded_at||new Date().toISOString(),updated_at:new Date().toISOString(),updated_by:state.currentUser?.displayName||'ผู้ใช้งาน'};
  for(const [key,,type='text'] of fields){const input=document.querySelector(`#review-record-form [data-review-key="${key}"]`);if(!input)continue;const v=input.value.trim();result[key]=(type==='number'||type==='binary')?optionalNumber(v):v;}
  const q1=result.q2_1,q2=result.q2_2;
- result.status_2q=q1==='ใช่'||q2==='ใช่'?'พบความเสี่ยง (Positive 2Q)':q1==='ไม่ใช่'&&q2==='ไม่ใช่'?'ปกติ (ไม่พบความเสี่ยง)':'ยังไม่คัดกรอง';
+ result.status_2q=stage==='2q'&&current&&q1===(current.q2_1||'')&&q2===(current.q2_2||'')?(current.status_2q||'ยังไม่คัดกรอง'):q1==='ใช่'||q2==='ใช่'?'พบความเสี่ยง (Positive 2Q)':q1==='ไม่ใช่'&&q2==='ไม่ใช่'?'ปกติ (ไม่พบความเสี่ยง)':'ยังไม่คัดกรอง';
  if(stage!=='2q'){
   const dateKey=stage===2?'interview_date':'survey_date';
   if(!current&&!result[dateKey]){result[dateKey]=bangkokToday();result.date_basis='recorded_date_default';}

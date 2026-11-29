@@ -1512,3 +1512,89 @@ h1, h2, h3, h4, .nav-tab, .btn {
 .env-q-item {flex-direction:column;}
 .env-q-item select {order:2; min-width:140px; padding:6px; border:1px solid #94a3b8; border-radius:5px;}
 .env-q-item-wide {grid-column:1 / -1;}
+
+/* รูปแบบ Env-As-03 เพิ่มเติม */
+.draft-warning{padding:14px;background:#fff7ed;border:1px solid #fb923c;border-radius:10px;color:#7c2d12;margin-bottom:16px}.draft-section{margin:16px 0;padding:18px}.draft-section h3{color:#075985}.draft-question{padding:13px 0;border-bottom:1px solid #e2e8f0}.draft-question>strong{display:block;margin-bottom:8px;line-height:1.65}.draft-fields{display:flex;gap:12px;flex-wrap:wrap}.draft-input{display:inline-flex;flex-direction:column;gap:4px;margin:6px 12px 6px 0;font-size:14px}.draft-input input,.draft-input select,.draft-input textarea{width:190px;max-width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px}.draft-question>select{display:block;max-width:100%;padding:7px}.draft-option{padding:8px;background:#f8fafc;border-radius:6px;margin:6px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.draft-option>label:first-child{min-width:230px;flex:1}#subview-as03{scroll-margin-top:180px}
+
+/* Screening form totals and the risk list. */
+.form-summary-card { margin-bottom: 20px; }
+.form-summary-card .dash-card-header { flex-wrap: wrap; gap: 8px; }
+.form-summary-card th:first-child { min-width: 190px; }
+.form-summary-card .data-note { margin-top: 8px; }
+.form-library-shortcut { margin: 0 0 16px; }
+.form-risk-count {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #b91c1c;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-width: 32px;
+  padding: 3px 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.form-risk-count:hover, .form-risk-count:focus-visible { border-color: #b91c1c; }
+.form-summary-risk-row th { padding-inline-start: 22px; }
+.form-risk-dialog {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 0 18px 60px #0f172a33;
+  color: #0f172a;
+  margin: auto;
+  max-height: 85vh;
+  max-width: min(810px, 92vw);
+  padding: 16px;
+  width: 100%;
+}
+.form-risk-dialog::backdrop { background: #0f172a70; }
+.form-risk-heading { align-items: start; display: flex; gap: 12px; justify-content: space-between; }
+.form-risk-heading h3 { margin: 0; }
+.form-risk-heading p { margin: 4px 0 12px; }
+
+/* Investigation counts and post-2Q+ assessment summaries. */
+.stage-comparison thead th.hc-stage-as03,
+.stage-comparison tfoot td.dashboard-stage-as03 {
+  background: #ede9fe;
+  color: #4c1d95;
+  border-color: #c4b5fd;
+}
+.stage-comparison tbody td.dashboard-stage-as03,
+.dashboard-village-list tr.dashboard-village-as03 td {
+  background: #f5f3ff;
+  color: #4c1d95;
+}
+.stage-comparison .hc-stage-as03,
+.stage-comparison .dashboard-stage-as03 { border-left: 2px solid #c4b5fd; }
+.dashboard-as03-note { margin-top: 8px; }
+.dashboard-followup h4 { margin: 0 0 6px; }
+.dashboard-followup th small { display: block; font-weight: 400; }
+.dashboard-followup tfoot th, .dashboard-followup tfoot td {
+  font-weight: 700;
+  border-top: 2px solid #cbd5e1;
+  background: #f1f5f9;
+}
+.dashboard-followup-count {
+  color: #075985;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 3px 7px;
+  min-width: 30px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dashboard-followup-count:hover, .dashboard-followup-count:focus-visible { border-color: currentColor; }
+.dashboard-followup .dashboard-risk-high, .dashboard-followup-dialog .dashboard-risk-high { color: #b91c1c; font-weight: 800; }
+.dashboard-followup-dialog { max-width: min(1000px, 94vw); }
+.dashboard-followup-dialog .data-table td { white-space: normal; }
+.dashboard-followup .dash-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-followup .pivot-table { max-width: none; }
+@media (max-width: 840px) {
+  .dashboard-followup .dash-grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
