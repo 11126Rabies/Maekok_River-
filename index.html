@@ -190,14 +190,33 @@
             <h3 id="dashboard-form-summary-heading">สรุปจำนวนตามแบบบันทึก ปีงบประมาณ <span data-fiscal-year>2569</span></h3>
             <a href="forms.html" target="_blank" rel="noopener" class="btn btn-sm btn-outline">ดู ดาวน์โหลด และพิมพ์แบบฟอร์มเปล่า</a>
           </div>
-          <div class="table-responsive">
-            <table class="pivot-table">
-              <thead><tr><th scope="col">แบบบันทึก / ผลคัดกรอง</th><th scope="col" class="text-center">ต.ท่าตอน</th><th scope="col" class="text-center">ต.แม่นาวาง</th><th scope="col" class="text-center">รวมทุกพื้นที่</th></tr></thead>
+          <div class="table-responsive" tabindex="0" role="region" aria-labelledby="dashboard-form-summary-heading">
+            <table class="pivot-table registry-facility-table summary-area-table" aria-labelledby="dashboard-form-summary-heading">
+              <colgroup span="1"></colgroup><colgroup span="4"></colgroup><colgroup span="4"></colgroup>
+              <colgroup span="4"></colgroup><colgroup span="4"></colgroup><colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">แบบบันทึก / ผลคัดกรอง</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-tha-ton">รพ.สต.ท่าตอน</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-tha-ma-kaeng">รพ.สต.ท่ามะแกง</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-ban-mueang-ngam">รพ.สต.บ้านเมืองงาม</th>
+                  <th scope="colgroup" colspan="4" data-summary-area="hc-mae-mueang-noi">รพ.สต.แม่เมืองน้อย</th>
+                  <th scope="col" rowspan="2" data-summary-area="tambon-tha-ton">ต.ท่าตอน</th>
+                  <th scope="col" rowspan="2" data-summary-area="tambon-mae-na-wang">ต.แม่นาวาง</th>
+                  <th scope="col" rowspan="2" data-summary-area="all-areas">รวมทุกพื้นที่</th>
+                </tr>
+                <tr>
+                  <th scope="col" data-summary-area="hc-tha-ton">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-tha-ma-kaeng">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-ban-mueang-ngam">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                  <th scope="col" data-summary-area="hc-mae-mueang-noi">รวม</th><th scope="col" data-summary-level="low">ต่ำ</th><th scope="col" data-summary-level="medium">ปานกลาง</th><th scope="col" data-summary-level="high">มาก</th>
+                </tr>
+              </thead>
               <tbody id="dashboard-form-summary-body"></tbody>
             </table>
           </div>
           <p class="data-note" id="dashboard-as03-summary-status" role="status" hidden></p>
-          <p class="data-note">ยอด 2Q+ นับตามวันที่คัดกรอง ถ้าไม่มีวันที่ใช้ปีของทะเบียน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02 และอยู่ได้ทั้งสองกลุ่มเสี่ยง กดตัวเลขสีแดงเพื่อดูรายชื่อ</p>
+          <p class="data-note">กดตัวเลขที่ขีดเส้นใต้ในแถว Env-As-01 ถึง Env-As-03 และผล 2Q+ เพื่อดูรายชื่อ ยอดรวมทุกพื้นที่รวมรายการที่ยังไม่ระบุ รพ.สต. หรือระดับความเสี่ยง<br>ยอด 2Q+ นับตามวันที่คัดกรอง ถ้าไม่มีวันที่ใช้ปีของทะเบียน บุคคลเดียวกันอาจอยู่ทั้ง AS-01 และ AS-02 และอยู่ได้ทั้งสองกลุ่มเสี่ยง</p>
         </section>
 
         <!-- Row 2: SEPARATED DISPLAY FOR TAB 1 (ประเมินแม่อาย 2569 244 ราย) VS TAB 2 (Env-As-02 / เก็บแม่อาย 2569 101 ราย) -->
@@ -2924,7 +2943,7 @@
   <script src="import-templates.js?v=as01-release-20261111"></script>
   <script src="app.js?v=maeai-20261129-r1"></script>
   <script src="as03-form.js?v=maeai-filled-forms-1"></script>
-  <script src="dashboard-forms.js?v=maeai-rps-20261129-r2"></script>
+  <script src="dashboard-forms.js?v=maeai-rps-20261129-r3"></script>
   <script src="extensions.js?v=maeai-dashboard-03-followup-1"></script>
   <script src="record-print-layouts.js?v=1"></script>
   <script src="record-print.js?v=1"></script>

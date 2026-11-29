@@ -1,15 +1,12 @@
 /* Fiscal-year counts and the corresponding screening lists. */
-const formSummaryAreas = [
-  ['ท่าตอน', 'ต.ท่าตอน', 'tambon', 'tambon-tha-ton'],
-  ['แม่นาวาง', 'ต.แม่นาวาง', 'tambon', 'tambon-mae-na-wang'],
-  ['', 'ทุกพื้นที่', '', 'all-areas'],
-];
 const formSummaryDetailedAreas = [
   ['รพ.สต.บ้านท่าตอน', 'รพ.สต.ท่าตอน', 'health_center', 'hc-tha-ton'],
   ['รพ.สต.บ้านท่ามะแกง', 'รพ.สต.ท่ามะแกง', 'health_center', 'hc-tha-ma-kaeng'],
   ['รพ.สต.บ้านเมืองงาม', 'รพ.สต.บ้านเมืองงาม', 'health_center', 'hc-ban-mueang-ngam'],
   ['รพ.สต.บ้านแม่เมืองน้อย', 'รพ.สต.แม่เมืองน้อย', 'health_center', 'hc-mae-mueang-noi'],
-  ...formSummaryAreas,
+  ['ท่าตอน', 'ต.ท่าตอน', 'tambon', 'tambon-tha-ton'],
+  ['แม่นาวาง', 'ต.แม่นาวาง', 'tambon', 'tambon-mae-na-wang'],
+  ['', 'ทุกพื้นที่', '', 'all-areas'],
 ];
 
 function rowsInFormSummaryArea(rows, [value, , field]) {
@@ -144,48 +141,44 @@ function renderScreeningFormSummary(investigations = investigationDashboardSnaps
   const a = formSummaryScreeningRows(1);
   const b = formSummaryScreeningRows(2);
   const screenings = screening2QSummaryEntries();
-  const renderTable = (areas, as01Label, as02Label, showScreeningLists = false) => {
-    const row = (label, rows, { risk, stage } = {}) => {
-      const cells = areas.map(area => {
-        const [, areaLabel, field, areaKey] = area;
-        const areaIndex = formSummaryDetailedAreas.indexOf(area);
-        const areaAttribute = showScreeningLists ? ` data-summary-area="${areaKey}"` : '';
-        const matches = rowsInFormSummaryArea(rows, area);
-        const total = stage === 3 ? investigationCount(investigations, matches) : matches.length;
-        const value = loaded ? total : '—';
-        let content = value;
-        if (risk && value > 0) {
-          content = `<button type="button" class="form-risk-count" data-risk-kind="${risk}" data-risk-area="${areaIndex}"
-            aria-label="ดูรายชื่อ ${esc(label)} ${esc(areaLabel)} ${value} รายการ">${value}</button>`;
-        } else if (stage && showScreeningLists) {
-          content = formSummaryScreeningCount(value, stage, areaIndex, areaLabel);
-        }
-        const totalCell = `<td class="text-center"${areaAttribute}>${content}</td>`;
-        if (field !== 'health_center') return totalCell;
-        const levels = loaded && (stage === 1 || stage === 2) ? dashboardRiskCounts(matches) : ['—', '—', '—'];
-        return totalCell + levels.map((count, index) => {
-          const [level, key] = formSummaryRiskLevels[index];
-          const levelCount = showScreeningLists && stage ?
-            formSummaryScreeningCount(count, stage, areaIndex, areaLabel, level) : count;
-          return `<td class="text-center"${areaAttribute} data-summary-level="${key}">${levelCount}</td>`;
-        }).join('');
-      }).join('');
-      return `<tr${risk ? ' class="form-summary-risk-row"' : ''}><th scope="row">${esc(label)}</th>${cells}</tr>`;
-    };
-    return [
-      row(as01Label, a, { stage: 1 }),
-      row(as02Label, b, { stage: 2 }),
-      row(formSummaryScreeningForms[3].label, formSummaryScreeningRows(3, investigations), { stage: 3 }),
-      row('2Q+ · มีคำตอบหรือผลคัดกรอง', screenings),
-      ...Object.entries(formSummaryRiskLabels).map(([risk, label]) =>
-        row(label, screenings.filter(entry => entry[risk]), { risk })),
-    ].join('');
-  };
-  setHtml('dashboard-form-summary-body', renderTable(formSummaryAreas,
+  const renderCells = (rows, { risk, stage } = {}) => formSummaryDetailedAreas.map((area, areaIndex) => {
+    const [, areaLabel, field, areaKey] = area;
+    const areaAttribute = ` data-summary-area="${areaKey}"`;
+    const matches = rowsInFormSummaryArea(rows, area);
+    const total = stage === 3 ? investigationCount(investigations, matches) : matches.length;
+    const value = loaded ? total : '—';
+    let content = value;
+    if (risk && value > 0) {
+      content = `<button type="button" class="form-risk-count" data-risk-kind="${risk}" data-risk-area="${areaIndex}"
+        aria-label="ดูรายชื่อ ${esc(formSummaryRiskLabels[risk])} ${esc(areaLabel)} ${value} รายการ">${value}</button>`;
+    } else if (stage) {
+      content = formSummaryScreeningCount(value, stage, areaIndex, areaLabel);
+    }
+    const totalCell = `<td class="text-center"${areaAttribute}>${content}</td>`;
+    if (field !== 'health_center') return totalCell;
+    const levels = loaded && (stage === 1 || stage === 2) ? dashboardRiskCounts(matches) : ['—', '—', '—'];
+    return totalCell + levels.map((count, index) => {
+      const [level, key] = formSummaryRiskLevels[index];
+      const levelCount = stage ? formSummaryScreeningCount(count, stage, areaIndex, areaLabel, level) : count;
+      return `<td class="text-center"${areaAttribute} data-summary-level="${key}">${levelCount}</td>`;
+    }).join('');
+  }).join('');
+  const row = (label, cells, risk = false) =>
+    `<tr${risk ? ' class="form-summary-risk-row"' : ''}><th scope="row">${esc(label)}</th>${cells}</tr>`;
+  const as01 = renderCells(a, { stage: 1 });
+  const as02 = renderCells(b, { stage: 2 });
+  const sharedRows = [
+    row(formSummaryScreeningForms[3].label, renderCells(formSummaryScreeningRows(3, investigations), { stage: 3 })),
+    row('2Q+ · มีคำตอบหรือผลคัดกรอง', renderCells(screenings)),
+    ...Object.entries(formSummaryRiskLabels).map(([risk, label]) =>
+      row(label, renderCells(screenings.filter(entry => entry[risk]), { risk }), true)),
+  ].join('');
+  const renderTable = (as01Label, as02Label) => row(as01Label, as01) + row(as02Label, as02) + sharedRows;
+  setHtml('dashboard-form-summary-body', renderTable(
     formSummaryScreeningForms[1].label, formSummaryScreeningForms[2].label
   ));
-  setHtml('pivot-summary-body', renderTable(formSummaryDetailedAreas,
-    `ประเมินแม่อาย ${state.fiscalYear} (AS-01)`, `เก็บแม่อาย ${state.fiscalYear} (AS-02)`, true
+  setHtml('pivot-summary-body', renderTable(
+    `ประเมินแม่อาย ${state.fiscalYear} (AS-01)`, `เก็บแม่อาย ${state.fiscalYear} (AS-02)`
   ));
   for (const id of ['dashboard-as03-summary-status', 'pivot-as03-summary-status', 'dashboard-as03-area-status']) {
     const status = document.getElementById(id);
