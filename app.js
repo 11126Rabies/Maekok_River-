@@ -233,6 +233,7 @@ function clearSessionData() {
  if(typeof clearDashboardFollowupList==='function')clearDashboardFollowupList();
  if(typeof clearScreeningRecordPreview==='function')clearScreeningRecordPreview();
  if(typeof clearFormSummaryRisk==='function')clearFormSummaryRisk();
+ window.samplingClearSession?.();
  if(window.physClearSession)window.physClearSession();if(window.as03ClearSession)window.as03ClearSession();
  state.sessionEpoch=(state.sessionEpoch||0)+1;
  for(const request of state.activeCloudRequests||[])request.abort();
@@ -302,6 +303,7 @@ function switchTab(tabId) {
 
   const target = document.getElementById(tabId);
   if (target) target.classList.add('active');
+  if(tabId==='tab-env-sampling') window.samplingOpen?.();
   if(tabId==='tab-physician'&&window.physLoad)window.physLoad();
 
   const btn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);

@@ -22,7 +22,8 @@
 
 .phys-preview-open{overflow:hidden}.phys-print-root:not([hidden]){position:fixed;inset:0;z-index:100000;background:#e5edf1;display:flex;flex-direction:column}.phys-preview-toolbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 18px;background:#073b4c;color:#fff}.phys-preview-toolbar button{padding:9px 13px;border:0;border-radius:6px;background:#fff;color:#073b4c;cursor:pointer}.phys-preview-scroll{overflow:auto;flex:1;padding:18px}.phys-doc{max-width:850px;margin:auto;background:#fff;color:#111;padding:22mm;box-shadow:0 2px 14px #142f3c30;font-family:Arial,Tahoma,sans-serif;font-size:13px;line-height:1.45}.phys-doc header{text-align:center}.phys-doc header h2{font-size:20px;margin:4px 0}.phys-doc header p{font-size:12px;margin:4px 0 16px}.phys-doc-warning{text-align:center;color:#974a12;border:1px solid #e8bd8b;background:#fff4e5;font-weight:bold;padding:5px}.phys-doc-section{margin:12px 0}.phys-doc-section h3{font-size:14px;color:#123a49;border-bottom:1px solid #9baeb6;padding-bottom:4px;margin-bottom:5px;break-after:avoid}.phys-doc-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}.phys-doc-row{display:flex;gap:6px;border-bottom:1px dotted #c5c5c5;padding:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}.phys-doc-row b{flex:0 0 51%;font-weight:600}.phys-doc-row span{flex:1}.phys-doc-body{display:flex;align-items:start;gap:20px;padding:8px 0;break-inside:avoid}.phys-doc-body svg{width:230px;max-width:100%}.phys-doc-labs figure{margin:8px 0;break-inside:avoid}.phys-doc-labs img{display:block;max-width:100%;max-height:220mm;object-fit:contain}.phys-signature{margin:22px 0 0 auto;width:65%;break-inside:avoid}.phys-signature p{margin:7px 0}.phys-doc-labs figcaption{font-size:12px}@media(max-width:600px){.phys-doc{padding:15px}.phys-doc-grid{grid-template-columns:1fr}.phys-doc-body{display:block}}
 @media print{@page{size:A4;margin:12mm}body.phys-printing>*:not(#phys-print-root){display:none!important}body.phys-printing #phys-print-root:not([hidden]){position:static!important;display:block!important;background:white!important;overflow:visible!important}body.phys-printing{overflow:visible!important;background:white!important}.phys-preview-toolbar{display:none!important}.phys-preview-scroll{display:block;overflow:visible;padding:0}.phys-doc{box-shadow:none;margin:0;max-width:none;padding:0;font-size:10pt}.phys-doc-warning{color:#000;background:white;border:1px solid #999}.phys-doc-section h3{color:#000}.phys-doc-body svg{width:62mm}.phys-doc-labs img{max-height:215mm}}
-</style></head>
+</style>  <link rel="stylesheet" href="sampling.css?v=20261204-release">
+</head>
 <body>
 
   <!-- ==================== LOGIN MODAL / SCREEN ==================== -->
@@ -89,6 +90,9 @@
         </button>
         <button class="nav-tab" data-tab="tab-waterlab" onclick="switchTab('tab-waterlab')">
           <i class="fa-solid fa-flask-vial"></i> ผลตรวจแล็บน้ำ (<span id="nav-lab-count">10</span>)
+        </button>
+        <button class="nav-tab" data-tab="tab-env-sampling" onclick="switchTab('tab-env-sampling')">
+          <i class="fa-solid fa-location-dot"></i> จุดเก็บตัวอย่างดิน น้ำ พืช
         </button>
         <button class="nav-tab" data-tab="tab-respondents" onclick="switchTab('tab-respondents')">
           <i class="fa-solid fa-users"></i> ทะเบียน Env-As-01 (<span id="nav-resp-count">244</span>)
@@ -1066,6 +1070,67 @@
             </table>
           </div>
         </div>
+      </div>
+    </main>
+
+    <!-- ==================== ENVIRONMENTAL SAMPLING ==================== -->
+    <main id="tab-env-sampling" class="tab-content">
+      <div class="dashboard-wrapper sampling-wrap">
+        <div class="sampling-head">
+          <div><h2>จุดเก็บตัวอย่างดิน น้ำ และพืช</h2><p>อำเภอแม่อาย · สรุปตามรอบเก็บตัวอย่างที่เลือก</p></div>
+          <div class="sampling-actions">
+            <button type="button" class="btn btn-primary" id="sampling-add">+ เพิ่มจุดเก็บตัวอย่าง</button>
+            <button type="button" class="btn btn-outline" id="sampling-refresh">โหลดข้อมูลล่าสุด</button>
+          </div>
+        </div>
+        <p id="sampling-status" class="sampling-message" role="status" aria-live="polite"></p>
+        <section class="sampling-panel" aria-labelledby="sampling-overview-title">
+          <div class="sampling-section-title"><h3 id="sampling-overview-title">สรุปจุดเก็บตัวอย่าง</h3><span id="sampling-coverage"></span></div>
+          <div class="sampling-filters">
+            <label>รอบเก็บ<select id="sampling-round"></select></label>
+            <label>ตำบล<select id="sampling-tambon"></select></label>
+            <label>หมู่ที่<select id="sampling-moo"></select></label>
+            <label>ชนิดตัวอย่าง<select id="sampling-type"><option value="">ทุกชนิด</option><option value="soil">ดิน</option><option value="water">น้ำ</option><option value="plant">พืช / ข้าว</option></select></label>
+            <label>พิกัด<select id="sampling-coordinate"><option value="">ทุกสถานะ</option><option value="recorded">Lat/Long ที่บันทึก</option><option value="converted">แปลงจาก X/Y</option><option value="review">รอตรวจพิกัด</option><option value="missing">ไม่มีพิกัด</option></select></label>
+            <label>ค้นหาจุด<input id="sampling-query" type="search" placeholder="รหัสจุด หรือชนิดพืช"></label>
+            <button type="button" class="btn btn-outline" id="sampling-reset">ล้างตัวกรอง</button>
+          </div>
+          <div class="sampling-kpis" id="sampling-kpis"></div>
+          <div class="sampling-summary" id="sampling-summary"></div>
+        </section>
+        <section class="sampling-panel" aria-labelledby="sampling-map-title">
+          <div class="sampling-section-title"><div><h3 id="sampling-map-title">แผนที่จุดเก็บตัวอย่าง</h3><p>กดหมุด หรือกดรหัสจากทะเบียนเพื่อดูรายละเอียด</p></div>
+            <button type="button" class="btn btn-outline" id="sampling-fit">ดูหมุดทั้งหมด</button></div>
+          <div id="sampling-map" class="sampling-map" aria-label="แผนที่จุดเก็บตัวอย่างที่กรองแล้ว"></div>
+          <p id="sampling-map-info" class="sampling-note"></p>
+        </section>
+        <section class="sampling-panel" aria-labelledby="sampling-list-title">
+          <div class="sampling-section-title"><h3 id="sampling-list-title">ทะเบียนจุดเก็บตัวอย่าง</h3></div>
+          <div class="table-responsive" tabindex="0" role="region" aria-labelledby="sampling-list-title">
+            <table class="data-table"><thead><tr><th>รหัสจุด</th><th>พื้นที่</th><th>ตัวอย่าง</th><th>พืชในแปลง</th><th>ระยะจากน้ำกก</th><th>วันที่เก็บ</th><th>พิกัด</th><th>จัดการ</th></tr></thead><tbody id="sampling-rows"></tbody></table>
+          </div>
+        </section>
+        <section class="sampling-panel" aria-labelledby="sampling-import-title">
+          <div class="sampling-section-title"><div><h3 id="sampling-import-title">นำเข้าจุดเก็บตัวอย่าง</h3><p>เลือกไฟล์ CSV UTF-8 ตามเทมเพลต ตรวจรายการ แล้วจึงยืนยันบันทึก</p></div>
+            <a class="btn btn-outline" href="templates/template_import_sampling.csv" download>ดาวน์โหลดเทมเพลต CSV</a>
+          </div>
+          <div class="sampling-import">
+            <label>ไฟล์นำเข้า <input id="sampling-file" type="file" accept=".csv,text/csv"></label>
+            <details><summary>คำอธิบายคอลัมน์</summary><div id="sampling-guide" class="sampling-guide"></div></details>
+            <p id="sampling-import-info" class="sampling-note" role="status"></p>
+            <div id="sampling-preview"></div>
+            <button id="sampling-commit" type="button" class="btn btn-primary" hidden>ยืนยันนำเข้า</button>
+          </div>
+        </section>
+        <dialog id="sampling-editor" class="sampling-dialog" aria-labelledby="sampling-editor-title">
+          <form id="sampling-form">
+            <div class="sampling-section-title"><h3 id="sampling-editor-title">เพิ่มจุดเก็บตัวอย่าง</h3><button type="button" id="sampling-close" class="btn btn-outline">ปิด</button></div>
+            <div id="sampling-fields" class="sampling-fields"></div>
+            <p class="sampling-note">กรอก Lat/Long หรือ X/Y แบบ WGS 84 / UTM เขต 47N เป็นคู่ เว้นทั้งสองช่องได้เมื่อยังไม่มีพิกัด</p>
+            <p id="sampling-form-info" class="sampling-note" role="status"></p>
+            <button type="submit" id="sampling-save" class="btn btn-primary">บันทึกจุดเก็บตัวอย่าง</button>
+          </form>
+        </dialog>
       </div>
     </main>
 
@@ -2941,7 +3006,9 @@
   <!-- Main Application Logic -->
   <script src="water-history.js?v=online-20261031"></script>
   <script src="import-templates.js?v=as01-release-20261111"></script>
-  <script src="app.js?v=maeai-20261129-r1"></script>
+  <script src="app.js?v=maeai-20261204-sampling-release"></script>
+  <script defer src="sampling-model.js?v=20261204-release"></script>
+  <script defer src="sampling-tab.js?v=20261204-release"></script>
   <script src="as03-form.js?v=maeai-filled-forms-1"></script>
   <script src="dashboard-forms.js?v=maeai-rps-20261129-r3"></script>
   <script src="extensions.js?v=maeai-dashboard-03-followup-1"></script>
