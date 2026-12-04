@@ -120,7 +120,8 @@
       ['ที่มาพิกัด',coordinateLabels[c.kind]],['หมายเหตุ',r.notes],
     ];
     if(c.kind==='review')details.push(['พิกัดที่แปลงจาก X/Y',c.alternate.map(n=>n.toFixed(6)).join(', ')+' · ห่าง '+formatted(c.gap)+' ม.']);
-    return '<div class="sampling-popup"><h4>'+esc(r.point_code)+'</h4><p>'+badges(r)+'</p><dl>'+
+    return '<div class="sampling-popup"><h4>'+esc(r.point_code)+'</h4><p>'+badges(r)+'</p>'+
+      '<p>'+wellGoogleMapsLink(...c.location)+'</p><dl>'+
       details.filter(([,value])=>value).map(([label,value])=>'<dt>'+label+'</dt><dd>'+esc(value)+'</dd>').join('')+'</dl></div>';
   }
   function setupMap() {
